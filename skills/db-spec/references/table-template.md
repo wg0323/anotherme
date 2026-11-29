@@ -1,9 +1,9 @@
 # 标准建表 DDL 模板
 
-逐条落实建表规约的可直接套用模板（字段按业务增删）：
+逐条落实建表规约的可直接套用模板（字段按业务增删）。表注释与每个字段的注释是强制项，模板里已逐处示范，删字段时不要顺手把注释一起删掉：
 
 ```sql
--- 表名：业务名称_表的作用，单数形式，不用保留字
+-- 表名：业务名称_表的作用，单数形式，不用保留字；表注释必填（语句末尾 COMMENT）
 CREATE TABLE `trade_order` (
   -- 表必备三字段之一：主键（雪花 ID，应用层生成，禁止 AUTO_INCREMENT；对外 JSON 须转字符串，见 springboot-spec）
   `id`           bigint unsigned NOT NULL COMMENT '主键',
@@ -25,6 +25,11 @@ CREATE TABLE `trade_order` (
   KEY `idx_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='交易订单表';
 ```
+
+## 交付前自查
+
+- 执行 `SHOW CREATE TABLE <表名>`，确认语句末尾带 `COMMENT='...'`、每个字段都带 `COMMENT '...'`；缺任意一处即为不合规，先补注释再交付。
+- 变更脚本同理：`ALTER TABLE ... ADD COLUMN` 新增的字段必须带 `COMMENT`，`MODIFY COLUMN` 重写字段时不得丢失原有注释。
 
 ## 与 ORM 侧的配套约束
 
