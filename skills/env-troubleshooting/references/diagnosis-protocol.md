@@ -8,12 +8,15 @@
 
 | 现象出现的位置 | 归属 | 查什么 |
 | -------------- | ---- | ------ |
-| 手动新开的终端 | 终端 profile | `terminal.integrated.defaultProfile.*` |
-| 跑任务或 F5 调试时才出现 | tasks/debug 终端 | `terminal.integrated.automationProfile.*` |
+| `` Ctrl+` ``、面板 `+`、拆分终端、下拉菜单手选的 shell | 手工终端 | `terminal.integrated.profiles.windows` 与被选中的 profile |
+| "运行任务"、`tasks.json` 的 shell 任务、npm/maven 任务 | 任务终端 | `terminal.integrated.automationProfile.*`（未配则跟随 default） |
+| 只在按 F5 后出现 | 调试终端 | 同上；另确认 `launch.json` 的 `console` 不是 `internalConsole` |
 | "调试控制台"标签里 | Debug Console | `launch.json` 的 `console` 字段 |
 | "输出"面板某个扩展名下 | 扩展宿主进程 | 该扩展的专属配置项 |
 | 独立打开的 Windows Terminal / cmd | 操作系统 | 不属于项目配置，只能告知，不改系统 |
 | `mvn` / `npm` 自己的输出 | 构建进程 | 构建工具的项目级配置 |
+
+前三行都是集成终端，同属"解读端"，编码必须一起对齐；只看到其中一处，不等于其余入口也正常。
 
 ## 第二步：取证
 
@@ -67,8 +70,8 @@ Get-Content .vscode\launch.json -ErrorAction SilentlyContinue
 | 存储 | 编辑器打开源码中文就乱 | `.vscode/settings.json` 的 `files.encoding` | 重新打开文件 | 文件中文正常显示 |
 | 构建 | 打包后运行乱、IDE 内正常 | `pom.xml` / `.mvn/jvm.config` | 重新构建 | 重新打包后运行，中文正常 |
 | 传输 | 接口或表单中文乱 | `application.yml` 的 `server.servlet.encoding` | 重启应用 | 调一次含中文的接口 |
-| 写入 | 程序往控制台输出的中文乱 | `launch.json` 的 `vmArgs`、启动脚本 | 重新启动调试 | 日志中文正常 |
-| 解读 | 终端里显示乱，程序侧正确 | 终端 profile 的 `chcp 65001` | **关闭所有终端**再新开 | `chcp` 显示 65001 |
+| 写入 | 程序往控制台输出的中文乱 | `launch.json` 的 `vmArgs` 与 `env` | 重新启动调试 | 日志中文正常 |
+| 解读 | 终端里显示乱，程序侧正确 | `.vscode/settings.json` 的 `terminal.integrated.*` | **关闭所有终端**再新开 | 手工/任务/调试三个入口 `chcp` 均为 65001 |
 | 扩展宿主 | 扩展启动失败、语言服务不可用 | 扩展专属 setting（如 `java.jdt.ls.java.home`） | **完整重启** IDE | 输出面板无报错，且终端里的版本未被改动 |
 
 一次只改一行。改完立刻跑对应验收命令，过了再动下一处。
@@ -109,3 +112,4 @@ Get-Content .vscode\launch.json -ErrorAction SilentlyContinue
 - 不建议降级或升级全局工具来绕过问题。
 - 不用"重置所有设置"或重装 IDE 作为排查手段。
 - 不在没读当前状态的情况下同时加多条配置。
+- 不在启动脚本（`.bat`/`.cmd`/`.ps1`）、`package.json` scripts 或任务命令前拼 `chcp 65001` 来修终端编码——只覆盖该脚本拉起的路径，手工终端与其它任务照旧。

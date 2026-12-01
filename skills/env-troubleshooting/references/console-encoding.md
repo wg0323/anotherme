@@ -13,8 +13,8 @@ Windows 中文系统的控制台默认代码页是 **936（GBK）**，而工程�
 | 1 | 存储 | `.vscode/settings.json` 的 `files.encoding` | 编辑器打开、编译期字符串常量 | 全语言 |
 | 2 | 构建 | `pom.xml` / `.mvn/jvm.config` 等 | 编译、打包、构建输出 | 按构建工具 |
 | 3 | 传输 | `application.yml` 的 `server.servlet.encoding` | HTTP 请求与响应 | Spring Boot |
-| 4 | 写入 | `launch.json` 的 `vmArgs`、启动脚本 | 程序往控制台写字节用什么编码 | 按运行时 |
-| 5 | 解读 | 终端 profile 的 `chcp 65001` | 终端用什么编码读字节 | Windows 全语言 |
+| 4 | 写入 | `launch.json` 的 `vmArgs` 与 `env` | 程序往控制台写字节用什么编码 | 按运行时 |
+| 5 | 解读 | 终端全部入口（手工/任务/调试）profile 的 `chcp 65001` | 终端用什么编码读字节 | Windows 全语言 |
 
 三条反复耗时的误解：
 
@@ -98,14 +98,24 @@ JVM 参数按 JDK 版本区分：
 
 ## 5 解读端：终端代码页
 
+这里的"终端"是 IDE 集成终端的**全体入口**——手工新建的、任务自动创建的、调试自动创建的，三者必须一起对齐。只给其中一个加 `chcp 65001`，另外两个仍是 936。
+
+项目 `.vscode/settings.json` 的基线写法（覆盖 cmd 与 PowerShell 两个内置 profile，自动包含任务与调试终端）：
+
 ```json
-"terminal.integrated.automationProfile.windows": {
-  "path": ["${env:windir}\\System32\\cmd.exe"],
-  "args": ["/k", "chcp", "65001"]
+"terminal.integrated.profiles.windows": {
+  "Command Prompt": {
+    "path": ["${env:windir}\\System32\\cmd.exe"],
+    "args": ["/k", "chcp", "65001"]
+  },
+  "PowerShell": {
+    "source": "PowerShell",
+    "args": ["-NoExit", "-Command", "chcp 65001 > $null"]
+  }
 }
 ```
 
-上面这条只修 **tasks/debug 拉起的终端**；手动终端要配 `terminal.integrated.defaultProfile.windows` 指向的 profile。两者的区别、PowerShell 的额外设置与常见错配见 `terminal-profiles.md`。
+`automationProfile` 不配时，任务与调试终端跟随 `defaultProfile`；一旦单独配了，就只认它自己，必须同步补 `chcp 65001` 或删掉该项。**不用启动脚本**（`.bat`/`.cmd`/`.ps1`、`package.json` scripts、命令前拼 `chcp`）兜编码：脚本只覆盖它拉起的那条路径，手工终端与其它任务照旧。四类出口（三类集成终端 + Debug Console/外部终端）清单、错配排查与逐入口自检见 `terminal-profiles.md`。
 
 改完必须关闭所有已打开的终端实例，旧终端不会应用新配置。
 
@@ -116,6 +126,7 @@ JVM 参数按 JDK 版本区分：
 3. 启动程序，Banner 与含中文的 `log.info` 输出正常。
 4. 调一个含中文的接口，请求与响应均正常。
 5. 临时核对 JVM 侧：`java -XshowSettings:properties -version 2>&1 | findstr encoding`，确认 `file.encoding` 与 `sun.stdout.encoding`（或 `stdout.encoding`）为 UTF-8。
+6. 手工终端、跑一次任务、按一次 F5，三个入口分别执行 `chcp`，都必须显示 **65001**——只验其中一个会漏掉入口错配。
 
 ## 常见坑
 
@@ -129,6 +140,7 @@ JVM 参数按 JDK 版本区分：
 | 配了 UTF-8 反而全乱 | 写入端 UTF-8、解读端仍 936 | 重点确认第 5 端是否真的生效，以及是否改错了终端入口 |
 | Python 输出乱 | 写入端 | `PYTHONUTF8=1` + `PYTHONIOENCODING=utf-8` |
 | 手动终端正常、跑程序才乱 | 改错了终端入口 | 见 `terminal-profiles.md` 的 `automationProfile` 一节 |
+| 在启动脚本里加了 `chcp 65001` 才不乱 | 修的是脚本路径，不是终端 | 迁到 `.vscode/settings.json` 的 `terminal.integrated.*`，脚本里的 chcp 撤掉 |
 
 ## 适用范围
 
