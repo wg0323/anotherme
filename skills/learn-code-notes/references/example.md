@@ -8,7 +8,6 @@
 | ---- | ---- |
 | 入口 | `OrderServiceImpl#create(OrderCreateDTO)` |
 | 触发方式 | 被 `OrderController#create` 调用，`POST /orders` |
-| 返回 | `Long orderId`，由统一响应体包装 |
 
 ## 2. 实际读过的文件
 
@@ -35,7 +34,15 @@
 
 最终 6 条 lifeline，未触发拆分。
 
-## 4. 成品图
+## 4. 这段流程做了什么
+
+```text
+做什么：用户下单时先扣库存再落订单，库存不够就整单失败，不留半张订单。
+入参：OrderCreateDTO —— 谁买（userId）、买什么（skuId）、买几件（qty）、本次请求编号（requestId，防重复提交）。
+出参：成功返回订单号 orderId，由统一响应体包装；库存不足抛 BusinessException，调用方拿到 code=1001。
+```
+
+## 5. 成品图
 
 ```mermaid
 sequenceDiagram
@@ -63,12 +70,12 @@ sequenceDiagram
     end
 ```
 
-## 5. 图中未体现的点
+## 6. 图中未体现的点
 
 - 事务提交发生在图结束之后，`orderId` 返回时可能尚未落盘。
 - `BusinessException` 由 `GlobalExceptionHandler` 转成 `code=1001` 的 200 响应。
 - `AuthInterceptor` 与参数校验在 `create(dto)` 之前执行，失败不会进入 Service。
 
-## 6. 如果入口是 Controller
+## 7. 如果入口是 Controller
 
 入口标注改为 `OrderController#create` + `POST /orders`，发起方换成 HTTP 客户端或直接省略，其余不变。Controller 只做参数绑定与响应包装时，也可以折叠成一条 Note，仍从 Service 方法开始画。
