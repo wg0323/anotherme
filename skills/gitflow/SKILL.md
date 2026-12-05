@@ -2,7 +2,8 @@
 name: gitflow
 description: |
   标准 GitFlow 工作流的 Git 操作规范。当用户涉及以下任何场景时必须使用本技能：
-  编写或检查 commit message、创建或删除分支、选择合并方式（merge/squash/rebase）、
+  提交代码（commit / 帮我提交 / 提交一下）、编写或检查 commit message、推送与拉取、
+  创建或删除分支、合并分支、选择合并方式（merge/squash/rebase）、
   版本发布、打 Tag、处理 hotfix 线上热修复、配置分支保护策略。
   支持两种模式：团队协作（完整 GitFlow）与单人独立维护（简化版，允许直接提交 master、免 PR/评审/develop/release 常驻分支）。
   团队模式严格基于 GitFlow，禁止混入 Trunk-Based Development、GitHub Flow 等其他工作流。

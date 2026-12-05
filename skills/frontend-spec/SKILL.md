@@ -2,10 +2,10 @@
 name: frontend-spec
 description: |
   前端编码规范。当用户编写、修改、重构或审查 HTML、CSS/SCSS/Less、JavaScript、
-  TypeScript、React 组件、Node.js 代码时必须使用本技能：涵盖缩进与分号、命名、注释、
-  类型定义、Hooks 用法、模块依赖、Props 校验、服务端安全规约等强制与推荐规范。
-  适用于 Web 前端与 Node.js 服务端；Vue / 小程序 / uni-app 的框架语法与工程结构、
-  界面视觉保真分别以对应技能为准。
+  TypeScript、Vue/React 组件、Node.js 代码时必须使用本技能：涵盖缩进与分号、命名、注释、
+  类型定义、Hooks 与组合式 API 用法、模块依赖、Props 校验、服务端安全规约等强制与推荐规范。
+  适用于 Web 前端与 Node.js 服务端；Vue / 小程序 / uni-app 的框架语法（路由、生命周期、跨端 API）
+  与界面视觉保真分别以对应技能为准，语言层规范仍以本技能为准。
 ---
 
 # 前端编码规约

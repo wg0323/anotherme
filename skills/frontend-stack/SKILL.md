@@ -58,3 +58,4 @@ description: |
 | Windows 桌面小工具的壳、IPC 与打包 | `desktop-stack` |
 | 既有模板里加页面的视觉一致 | `ui-fidelity` |
 | 后端接口与分层 | `springboot-spec` |
+| 方案设计阶段的入口与绑定 | `solution-design` + `common_rule`「方案与设计阶段的技能绑定」 |

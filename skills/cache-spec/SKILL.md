@@ -52,3 +52,4 @@ description: |
 | 接口分层、幂等键实现、限流与脱敏 | `springboot-spec` |
 | 测试执行与收尾 | `test-execution` |
 | 交付验收与证据 | `code-gate` |
+| 方案设计阶段的缓存策略规划 | `solution-design` + `common_rule`「方案与设计阶段的技能绑定」 |

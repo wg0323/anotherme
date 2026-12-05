@@ -77,3 +77,4 @@ export const api = {
 - 需要重型原生控件、COM 组件、驱动交互时评估 WPF / WinUI 3，不硬套 WebView。
 - 桌面小工具不为了“能联网”引入后端；确需服务端时按 `springboot-spec` 单独建。
 - HTML/CSS/JS/TS 语言规范归 `frontend-spec`；后台与移动端选型归 `frontend-stack`；模板内视觉保真归 `ui-fidelity`。
+- 方案设计阶段的入口与绑定归 `solution-design` + `common_rule`「方案与设计阶段的技能绑定」。
