@@ -57,7 +57,7 @@ from pathlib import Path
 
 import requests
 
-GAP = (1.0, 3.0)      # 基础间隔：均匀随机
+GAP = (1.0, 3.0)      # 公开页面基础间隔；登录态改 (8.0, 20.0) 并叠加会话停顿
 MAX_RETRY = 3
 FAIL_LIMIT = 3        # 连续失败熔断
 
@@ -122,4 +122,5 @@ class Crawler:
 
 - `Retry-After` 若是 HTTP-date，用 `email.utils.parsedate_to_datetime` 换算成秒；
 - 并发 > 1 时把 `_pace` 换成按域名分桶的令牌桶，并加锁；
-- 200 但结构校验失败时按软封禁处理，见 `references/block-signals.md`。
+- 200 但结构校验失败时按软封禁处理，见 `references/block-signals.md`；
+- 登录态抓取在 `_pace` 之上再套会话控制：由调度层调用 `session_length()` 与 `next_session_gap()`，见 `references/session-pacing.md`。
