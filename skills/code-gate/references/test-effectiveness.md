@@ -62,7 +62,7 @@ mvn org.pitest:pitest-maven:mutationCoverage
 
 - **只跑 B 级核心包**，用 `targetClasses` 精确限定到 `service` 或 `domain`，不跑全项目。
 - **只跑纯单元测试**。带 `@SpringBootTest` 的测试在 PIT 下启动上下文极慢，且 PIT 会改字节码，容易互相干扰。集成测试用冒烟覆盖，不进变异测试。
-- **排除样板代码**。DTO、Entity、配置类、`converter` 的纯字段拷贝，排除掉，它们的变异体没有意义。
+- **排除样板代码**。DTO、Entity、配置类、`converter` 包的纯字段映射（含 MapStruct 生成的 Impl），排除掉，它们的变异体没有意义。
 - **不进日常构建**，只在 B 级改动交付前、或发版前跑一次。
 
 ### 怎么读报告

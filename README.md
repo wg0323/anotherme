@@ -31,7 +31,7 @@
 | ---- | ---- | -------- |
 | `gitflow` | git_rule | commit 规范、分支生命周期、发版/热修复流程 |
 | `rabbitmq-reliability` | rabbitmq_rule | SpringBoot 接入 RabbitMQ，消息不丢不重；默认实施方案（Outbox、手动 ack、消费幂等、有界重试、死信重放）+ 样例代码与检查清单 |
-| `springboot-spec` | springboot_rule | SpringBoot 工程结构、RESTful API 与写接口幂等、依赖注入、日志异常、单测、新建工程 README 交付 |
+| `springboot-spec` | springboot_rule | SpringBoot 工程结构、对象转换（BeanUtils/MapStruct）、RESTful API 与写接口幂等、依赖注入、日志异常、单测、新建工程 README 交付 |
 | `java-spec` | java_rule + vscode_rule | Java 编码强制规范；VSCode Maven 项目初始化配置 |
 | `frontend-spec` | 阿里巴巴前端规约 | HTML / CSS / JS / TS / React / Node.js 编码规范，含通用格式与前端安全基线 |
 | `solution-design` | common_rule（节选） | 需求方案设计：搜索先行禁止臆造、开源选型细则、输出要求 |
@@ -41,7 +41,7 @@
 | `wx-miniapp-spec` | wx_miniapp_rule | 微信小程序原生开发，Modern JS 语法强制约束、新建项目 README 交付约束 |
 | `uniapp-spec` | uniapp_rule | uni-app（Vue3+Vite）跨端项目规范与项目生成约束（含 README 交付） |
 | `frontend-stack` | 新增 | 前端默认技术栈固定选型：后台 Vue3 + Element Plus、移动端 uni-app + uview-plus（锁 3.8.138），含起步模板、请求封装与禁止项 |
-| `backend-stack` | 新增 | 后端默认技术栈固定选型：JDK 17 + Spring Boot 3.5.16 单体多模块（parent/common/framework/server）、Security 6 + jjwt、MyBatis-Plus 3.5.19、Redis 8.x + Redisson、RabbitMQ；含版本三层管理、BOM 托管清单与扩展位（ES/Caffeine/Boot 4） |
+| `backend-stack` | 新增 | 后端默认技术栈固定选型：JDK 17 + Spring Boot 3.5.16 单体多模块（parent/common/framework/server）、Security 6 + jjwt、MyBatis-Plus 3.5.19、MapStruct 1.6.3 + Hutool 5.8.48、Redis 8.x + Redisson、RabbitMQ；含版本三层管理、BOM 托管清单与扩展位（ES/Caffeine/Boot 4） |
 | `cache-spec` | 新增 | Redis 缓存使用规范：TTL 抖动、负缓存、cache-aside 顺序、key/大 key 约束；击穿单飞与布隆过滤器按条件启用，含默认参数、实现骨架与测试清单 |
 | `desktop-stack` | 新增 | Windows 桌面小工具固定栈：Tauri 2 + Vite + Vue3 + TS + Naive UI，含 Rust 命令封装、无边框/托盘/自启、NSIS/MSI 打包与 WebView2 依赖 |
 | `ui-fidelity` | 新增 | 开源前端模板二次开发的界面保真（PC 后台 + 移动端）：模板接入侦察、基准页锚定、资产白名单、禁止清单、交付自检 |

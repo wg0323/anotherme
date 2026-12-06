@@ -26,6 +26,9 @@
 | Lettuce | `io.lettuce:lettuce-core` | 6.6.0.RELEASE | BOM | Redis 客户端 |
 | MySQL 驱动 | `com.mysql:mysql-connector-j` | 9.7.0 | BOM | JDBC |
 | Lombok | `org.projectlombok:lombok` | 1.18.46 | BOM | 编译期 |
+| MapStruct | `org.mapstruct:mapstruct` / `org.mapstruct:mapstruct-processor` | 1.6.3 | 显式锁 | 对象转换（编译期生成） |
+| Hutool | `cn.hutool:hutool-core` | 5.8.48 | 显式锁 | `BeanUtils.toBean` 底层，只引 core 不引 all |
+| lombok-mapstruct-binding | `org.projectlombok:lombok-mapstruct-binding` | 0.2.0 | 显式锁 | Lombok 与 MapStruct 注解处理器协同（仅编译期） |
 | MyBatis-Plus | `com.baomidou:mybatis-plus-spring-boot3-starter` | 3.5.19 | 显式锁 | DAO |
 | Knife4j | `com.baizhukui:knife4j-openapi3-jakarta-spring-boot-starter` | 5.9.2 | 显式锁 | API 文档 |
 | Redisson | `org.redisson:redisson-spring-boot-starter` | 3.52.0 | 显式锁 | 锁/幂等 |
@@ -36,7 +39,7 @@
 ## 三、版本管理三层
 
 1. Boot BOM 已托管的依赖一律不写 `<version>`：Security、AMQP、Data Redis、Lettuce、mysql-connector-j、Lombok、Jackson、Caffeine、JUnit。
-2. BOM 之外四件在根 pom 的 `<properties>` + `dependencyManagement` 统一锁死：MyBatis-Plus、Knife4j（`com.baizhukui`）、Redisson、jjwt。
+2. BOM 之外的版本一律在根 pom 的 `<properties>` + `dependencyManagement` 统一锁死：MyBatis-Plus、Knife4j（`com.baizhukui`）、Redisson、jjwt、MapStruct（API 与 processor 共用版本）、Hutool（`hutool-core`）；`lombok-mapstruct-binding` 只在注解处理器路径中锁版本，不参与 `dependencyManagement`。
 3. 子模块只声明 `groupId`/`artifactId`，不出现 `<version>`；发现子模块写版本即为版本漂移，改回父 pom。
 
 根 pom 骨架片段：
@@ -50,6 +53,9 @@
   <knife4j.version>5.9.2</knife4j.version>
   <redisson.version>3.52.0</redisson.version>
   <jjwt.version>0.13.0</jjwt.version>
+  <mapstruct.version>1.6.3</mapstruct.version>
+  <hutool.version>5.8.48</hutool.version>
+  <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
 </properties>
 
 <dependencyManagement>
@@ -86,9 +92,21 @@
       <version>${jjwt.version}</version>
       <scope>runtime</scope>
     </dependency>
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+      <version>${mapstruct.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>cn.hutool</groupId>
+      <artifactId>hutool-core</artifactId>
+      <version>${hutool.version}</version>
+    </dependency>
   </dependencies>
 </dependencyManagement>
 ```
+
+MapStruct 的 `annotationProcessorPaths` 三件套（lombok → lombok-mapstruct-binding → mapstruct-processor）写法见 `springboot-spec` 的 `references/bean-conversion.md`，本文件只锁版本。
 
 `maven.test.skip` 属 `springboot-spec` 的 SB-11（构建默认跳过测试），本文件只给出位置，不重复其理由。
 
@@ -118,10 +136,11 @@ mvn dependency:tree -Dincludes=org.springframework.security
 - RabbitMQ 服务端：4.2 及以下已 EOL（4.2 止于 2026-07），新部署用 4.3/4.4；Spring AMQP 3.2 兼容 3.12 与 4.x。
 - MySQL：新部署用 8.4 LTS，存量 8.0 照常；驱动坐标是 `com.mysql:mysql-connector-j`（Boot 2 时代的 `mysql:mysql-connector-java` 是错坐标）。
 - MyBatis-Plus 3.5.19 起对 3.5.x 内已弃用 API 做了移除（如 `deleteBatchIds`），从旧版升级时按官方 Release Notes 逐项替换。
+- MapStruct 1.7 仍是 Beta（Maven Central 当前为 1.7.0.Beta2），锁 1.6.3，不升 Beta 线；Hutool 只引 `hutool-core`，不引 `hutool-all`，5.8.48 为 5.8 维护线最新，升级前核对变更日志。
 
 ## 六、核实方式（半年重查）
 
 1. 支持周期与最新补丁：访问 `https://api.spring.io/projects/spring-boot/generations` 与 `https://api.spring.io/projects/spring-boot/releases`。
 2. BOM 托管版本：打开 `https://docs.spring.io/spring-boot/3.5.16/appendix/dependency-versions/coordinates.html`，搜索坐标名。
-3. BOM 外四件与 jjwt：查 `https://repo1.maven.org/maven2/<groupId路径>/<artifactId>/maven-metadata.xml` 的 `<release>` 字段。
+3. BOM 外依赖（MyBatis-Plus、Knife4j fork、Redisson、jjwt、MapStruct、Hutool）：查 `https://repo1.maven.org/maven2/<groupId路径>/<artifactId>/maven-metadata.xml` 的 `<release>` 字段。
 4. 工程实际解析：`mvn dependency:tree -Dincludes=<groupId>`，以输出为准，不以 pom 声明为准。

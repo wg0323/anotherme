@@ -123,6 +123,8 @@ public class OpenApiConfig {
 
 多个响应可直接重复 `@ApiResponse`（swagger-core 2.x 起可重复），也可用 `@ApiResponses` 包裹，二者等价。
 
+**Entity 不在此清单内**：Entity 不进 API 文档，不加 `@Schema`。它的字段说明写在字段 JavaDoc 注释里（`/** 用户名 */`），内容取自 `db/` 建表脚本的字段注释；DTO/VO 中与 Entity 同名的字段，`@Schema.description` 与 Entity 注释保持同义。字段含义或枚举取值变化时，DDL 注释、Entity 注释、DTO/VO 描述三处同步更新。
+
 C6 的配置写法（Spring Boot 3.2+ 换用自定义父 pom、或未继承 `spring-boot-starter-parent` 时必须显式声明；继承了该 parent 时它已配置，显式声明幂等无害）：
 
 ```xml
@@ -298,6 +300,7 @@ findstr /s /c:"@Operation" src\main\java\*.java | find /c "@Operation"
 3. 每个 operation 的 `responses` 至少包含一条成功码，且没有 schema 解析异常。
 4. 每个响应 VO 的字段都有 `description`，不出现只有字段名的裸字段；嵌套对象与集合元素同样有描述。
 5. 页面无 500：schema 解析报错多见于 swagger-core 版本与 `requiredMode` 不匹配，按“常见坑”排查。
+6. Entity 文件的每个字段都有 JavaDoc 注释，内容与 `db/` 建表脚本的 `COMMENT` 一致；Entity 上未出现 `@Schema`。
 
 ## 生产环境安全
 

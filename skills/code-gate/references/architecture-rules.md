@@ -39,7 +39,8 @@ mvn test -Dmaven.test.skip=false -Dtest=ArchitectureTest
 | SB-5：自定义业务异常继承 `RuntimeException` | `NO_GENERIC_EXCEPTIONS` | GeneralCodingRules |
 | SB-10：Controller 必须 `@Tag` | `CONTROLLER_SHOULD_HAVE_TAG` | ArchUnit |
 | SB-10：映射方法必须 `@Operation` | `CONTROLLER_METHOD_SHOULD_HAVE_OPERATION` | ArchUnit |
-| SB-2：禁止 MapStruct 与 commons-beanutils | —— | maven-enforcer |
+| SB-2：MapStruct `@Mapper` 接口只在 `converter` 包 | `MAPSTRUCT_MAPPER_IN_CONVERTER` | ArchUnit |
+| SB-2：禁止 `commons-beanutils` | —— | maven-enforcer |
 
 ## 完整样例
 
@@ -114,8 +115,16 @@ class ArchitectureTest {
                     .and().areMetaAnnotatedWith(RequestMapping.class)
                     .should().beAnnotatedWith(Operation.class)
                     .because("每个映射方法必须有一条 @Operation");
+
+    @ArchTest
+    static final ArchRule MAPSTRUCT_MAPPER_IN_CONVERTER =
+            classes().that().areAnnotatedWith(org.mapstruct.Mapper.class)
+                    .should().resideInAPackage("..converter..")
+                    .because("MapStruct 转换器统一放 converter 包（SB-2）");
 }
 ```
+
+`MAPSTRUCT_MAPPER_IN_CONVERTER` 依赖 `org.mapstruct:mapstruct` 在主 classpath；未引入 MapStruct 的工程删除该方法，避免测试编译失败。
 
 注意 `resideInAPackage` 的两种写法：`..service` 只匹配名为 `service` 的包本身（任意模块层级，不含 `service.impl`），`..service..` 会把 `service.impl` 一起匹配进来。写错会让"只放接口"这条规则误伤实现类。
 
@@ -138,10 +147,9 @@ ArchUnit 管结构，管不了"依赖里混进了什么"。这类用 `maven-enfo
                 <rules>
                     <bannedDependencies>
                         <excludes>
-                            <exclude>org.mapstruct:*</exclude>
                             <exclude>commons-beanutils:commons-beanutils</exclude>
                         </excludes>
-                        <message>禁止引入 MapStruct 与 commons-beanutils：对象转换用 spring-beans 自带的 BeanUtils，或 converter 包的静态方法</message>
+                        <message>禁止引入 commons-beanutils：对象转换用自有 BeanUtils.toBean（Hutool）或 converter 包的 MapStruct 接口（SB-2）</message>
                     </bannedDependencies>
                 </rules>
             </configuration>

@@ -25,15 +25,16 @@ description: |
 | 缓存 | Spring Data Redis + Lettuce + Redisson 3.52.0；服务端 Redis 8.x | Lettuce 随 BOM，Redisson 显式锁 |
 | MQ | RabbitMQ 4.3+ + Spring AMQP 3.2.12 | 随 BOM |
 | API 文档 | Knife4j fork `com.baizhukui` 5.9.2 | 显式锁 |
+| 对象转换 | MapStruct 1.6.3 + Hutool 5.8.48（框架层 `BeanUtils` 封装） | 均显式锁 |
 | 构建/测试 | Maven 3.9.x；JUnit 5 | 随 BOM |
 
-分层、接口+实现、DTO/VO、幂等、日志、异常、UTF-8 五处对齐等写法一律按 `springboot-spec`，本技能不重复。
+分层、接口+实现、DTO/VO、对象转换（`BeanUtils`/MapStruct）、幂等、日志、异常、UTF-8 五处对齐等写法一律按 `springboot-spec`，本技能不重复。
 
 ## 二、铁律
 
 **BS-1**〔新建〕新建后端工程固定 JDK 17 + Spring Boot 3.5.16：`<parent>` 用 `spring-boot-starter-parent` 3.5.16，`<java.version>` 与 `<maven.compiler.release>` 均为 17。禁止自行换到 4.x 或 2.x 版本线；Boot 4 迁移是独立任务，触发条件见 `references/versions.md` 的「扩展位」。
 
-**BS-2**〔通用〕依赖版本三层管理，缺一即不合规：① Boot BOM 已托管的依赖（Spring Security、Spring AMQP、Spring Data Redis、Lettuce、mysql-connector-j、Lombok、Jackson、Caffeine、JUnit）不写 `<version>`；② BOM 之外四件——MyBatis-Plus、Knife4j（`com.baizhukui`）、Redisson、jjwt——在根 pom 的 `<properties>` + `dependencyManagement` 统一锁死；③ 子模块只声明 groupId/artifactId，不出现 `<version>`。
+**BS-2**〔通用〕依赖版本三层管理，缺一即不合规：① Boot BOM 已托管的依赖（Spring Security、Spring AMQP、Spring Data Redis、Lettuce、mysql-connector-j、Lombok、Jackson、Caffeine、JUnit）不写 `<version>`；② BOM 之外的 MyBatis-Plus、Knife4j（`com.baizhukui`）、Redisson、jjwt、MapStruct、Hutool——在根 pom 的 `<properties>` + `dependencyManagement` 统一锁死，`lombok-mapstruct-binding` 只在注解处理器路径中锁版本；③ 子模块只声明 groupId/artifactId，不出现 `<version>`。
 
 **BS-3**〔新建〕Maven 模块固定四个：`{app}-parent`（pom）、`{app}-common`、`{app}-framework`、`{app}-server`。common 只放响应体、异常、常量、枚举、工具；framework 只放安全、JWT、MyBatis-Plus、Redis、MQ 与 Web 全局配置；server 放启动类与业务模块包，业务类在 server 内按 SB-18「先模块后分层」。禁止新增业务域 Maven 模块，禁止把配置类放进 common 或 server。
 

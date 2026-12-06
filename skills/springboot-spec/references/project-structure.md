@@ -35,7 +35,7 @@ src/main/java/{basePackage}/
 │   ├── entity/{Entity}.java
 │   ├── dto/
 │   ├── vo/
-│   ├── converter/                             # 按 SB-2 条件创建
+│   ├── converter/                             # 存在 MapStruct 转换时创建，见 bean-conversion.md
 │   └── constant/  enums/  exception/  utils/  # 仅放只服务本模块的类
 ├── config/                                    # 全局：跨模块共享
 └── constant/  enums/  exception/  utils/      # 全局：跨模块共享
@@ -55,10 +55,10 @@ src/main/java/{basePackage}/
 | `service`      | 业务服务接口                      | `UserService`                    |
 | `service.impl` | 业务服务实现                      | `UserServiceImpl`                |
 | `mapper`       | MyBatis Mapper 接口               | `UserMapper`                     |
-| `entity`       | 数据库实体映射                    | `User`                           |
+| `entity`       | 数据库实体映射（字段带 JavaDoc 注释） | `User`                           |
 | `dto`          | 接收请求参数                      | `UserCreateDTO`, `UserUpdateDTO` |
 | `vo`           | 响应数据封装                      | `UserVO`, `UserDetailVO`         |
-| `converter`    | 对象转换（按需创建）              | `UserConverter`                  |
+| `converter`    | MapStruct 转换器（按需创建）      | `UserConverter`                  |
 
 根包全局子包（跨模块共享）：
 
@@ -70,74 +70,16 @@ src/main/java/{basePackage}/
 | `exception` | 全局异常     | `BusinessException`                         |
 | `utils`     | 跨模块工具类 | `StringUtils`、`DateUtils`、`SecurityUtils` |
 
-## 对象转换分档（强制）
+## 对象转换落点（强制）
 
-转换落点由「复用次数」和「是否存在非等价映射」决定，与 VO 的数量无关。判定顺序固定：先判 A 档，不成立再看 B 档。
+工具按复杂度分层，完整决策表、统一工具类、pom 编译配置与正反例见 `references/bean-conversion.md`：
 
-| 档 | 判定条件（全部满足才成立） | 落点 |
-| --- | --- | --- |
-| A 就地一行 | 只在一处调用；源与目标同名属性类型完全一致；无脱敏、无码值翻译、无嵌套转换 | 调用处 `BeanUtils.copyProperties(source, target)` |
-| B 抽 Converter | 任一成立：同一转换 ≥2 处调用；被 `list.stream().map()` 引用；存在非等价映射 | `converter` 包的 `XxxConverter` 静态方法 |
+- 同名字段简单拷贝：调用处 `BeanUtils.toBean(source, Target.class)` 一行完成，不建转换类。
+- 字段名不一致、多源参数合并、需要 ignore 或自定义类型转换：在该模块 `converter` 包建 MapStruct `@Mapper` 接口 `{实体名}Converter`。
+- 同类型复制并清空主键：`ObjectUtils.cloneIgnoreId`。
+- Entity→Entity 且源属性多、只拷贝部分字段：手写 setter，拒绝 `toBean`/MapStruct 整体映射。
 
-### A 档正例
-
-```java
-// user/service/impl/UserServiceImpl.java
-UserVO vo = new UserVO();
-BeanUtils.copyProperties(user, vo);   // org.springframework.beans.BeanUtils，Spring 自带
-return vo;
-```
-
-目标对象必须有 setter（Lombok `@Data` / `@Setter`）。`@Builder`、`@Value`、record 没有 setter，`copyProperties` 不报错但目标全空，这类 VO 直接走 B 档。
-
-### B 档正例
-
-```java
-// user/converter/UserConverter.java
-public final class UserConverter {
-
-    private UserConverter() {
-    }
-
-    public static UserVO toVO(User user) {
-        if (user == null) {
-            return null;
-        }
-        UserVO vo = new UserVO();
-        BeanUtils.copyProperties(user, vo);      // 同名同类型字段先整体拷贝
-        vo.setNickname(user.getUserName());      // 字段名不同，显式映射
-        // 枚举 -> 展示文本
-        vo.setStatusDesc(user.getStatus() == null ? null : user.getStatus().getDesc());
-        return vo;
-    }
-
-    public static List<UserVO> toVOList(List<User> users) {
-        return users.stream().map(UserConverter::toVO).collect(Collectors.toList());
-    }
-}
-```
-
-### 反例（禁止）
-
-```java
-// 违规一：连续逐字段 set。改一个字段要跟着改八行，字段改名时靠肉眼比对
-UserVO vo = new UserVO();
-vo.setId(user.getId());
-vo.setName(user.getName());
-vo.setEmail(user.getEmail());
-
-// 违规二：集合用 for 循环逐条 new + set
-List<UserVO> voList = new ArrayList<>();
-for (User user : users) {
-    UserVO vo = new UserVO();
-    BeanUtils.copyProperties(user, vo);
-    voList.add(vo);
-}
-```
-
-### 静默区
-
-字段名相同但类型不同（`Date` ↔ `LocalDateTime`、枚举 ↔ 整型、`Long` ↔ `String`）是 `copyProperties` 的静默区：不抛异常、不打日志，目标字段留空。存在这类字段时，不论调用几处，都必须显式 `set` 覆盖，并逐字段核对 VO 有值。
+禁止对同名全量字段连续逐行 `setXxx(getXxx())`；有选择、有计算、有脱敏的显式 setter 不属于此列。
 
 ## Service 分层正反例（强制）
 
@@ -245,7 +187,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> { }
 | Entity       | `{实体名}`            | `User`                                       |
 | DTO          | `{实体名}{操作}DTO`   | `UserCreateDTO`, `UserQueryDTO`              |
 | VO           | `{实体名}{场景}VO`    | `UserVO`, `UserDetailVO`                     |
-| Converter    | `{实体名}Converter`   | `UserConverter`（满足抽类条件才建）          |
+| Converter    | `{实体名}Converter`   | `UserConverter`（MapStruct 接口，存在非等价映射时建） |
 | Config       | `{功能}Config`        | `WebConfig`, `RedisConfig`                   |
 | Constant     | `{模块}Constant`      | `UserConstant`；位于 `constant` 包下的常量类可省略 Constant 后缀，如 `OrderStatus` |
 | Enum         | `{功能}Enum`          | `UserStatusEnum`, `OrderStatusEnum`          |

@@ -109,7 +109,7 @@ public UserVO getById(Long id) {
         cacheHelper.putNull(key);                      // CC-2 负缓存
         return null;
     }
-    UserVO vo = UserConverter.toVO(entity);
+    UserVO vo = BeanUtils.toBean(entity, UserVO.class);
     cacheHelper.put(key, vo, Duration.ofMinutes(30));
     return vo;
 }
@@ -160,7 +160,7 @@ public UserVO getHotById(Long id) {
             cacheHelper.putNull(key);
             return null;
         }
-        UserVO vo = UserConverter.toVO(entity);
+        UserVO vo = BeanUtils.toBean(entity, UserVO.class);
         cacheHelper.put(key, vo, Duration.ofMinutes(30));
         return vo;
     } catch (InterruptedException e) {
