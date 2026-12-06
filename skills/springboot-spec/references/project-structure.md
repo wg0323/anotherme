@@ -2,7 +2,7 @@
 
 ## 工程根目录布局
 
-单个 SpringBoot 工程根目录按「人读的说明 vs 机器执行的资产」划分：
+单模块 SpringBoot 工程根目录按「人读的说明 vs 机器执行的资产」划分：
 
 ```text
 project-root/
@@ -16,6 +16,7 @@ project-root/
 
 边界：
 
+- 采用单体多模块骨架时，Maven 工程根是仓库下的 `{app}-parent/`（其 `pom.xml` 是 parent，仓库根不放 `pom.xml`）；本节的 `src/`、`pom.xml` 落在 `{app}-server/` 模块内；仓库顶层布局与前端模块命名按 `backend-stack` 的 `references/scaffold.md`，模块目录名必须带 `{app}-` 前缀，禁止裸名 `common`/`framework`/`server`，`db/` 固定在仓库根、不进任何模块。
 - `db/schema.sql` 是要被 mysql 执行的**资产**，留在 `db/`，不进 docs；对应的设计说明文档才进 docs。
 - 源码、可执行脚本、IDE 配置、构建配置、构建产物一律不进 docs。
 - docs/ 内部如何分类、建目录门槛，遵循 `doc-writing` 技能（唯一真相源）。

@@ -17,7 +17,7 @@ description: |
 | --- | --- | --- |
 | 运行环境 | JDK 17 | 固定，`<maven.compiler.release>17` |
 | 框架 | Spring Boot 3.5.16（3.x 最后补丁） | 父 pom 锁定 |
-| 架构 | 单体多模块 `parent + common + framework + server` | 骨架见 `references/scaffold.md` |
+| 架构 | 单体多模块：后端收在 `{app}-parent/`，其 pom 为 parent，下辖 `{app}-common` / `{app}-framework` / `{app}-server`（`{app}` = 项目名全小写） | 骨架见 `references/scaffold.md` |
 | Web | Spring MVC + Bean Validation | BOM 托管 |
 | 安全 | Spring Security 6.5.11 + jjwt 0.13.0 | Security 随 BOM，jjwt 显式锁 |
 | DAO | MyBatis-Plus 3.5.19（`mybatis-plus-spring-boot3-starter`） | 显式锁 |
@@ -34,9 +34,9 @@ description: |
 
 **BS-1**〔新建〕新建后端工程固定 JDK 17 + Spring Boot 3.5.16：`<parent>` 用 `spring-boot-starter-parent` 3.5.16，`<java.version>` 与 `<maven.compiler.release>` 均为 17。禁止自行换到 4.x 或 2.x 版本线；Boot 4 迁移是独立任务，触发条件见 `references/versions.md` 的「扩展位」。
 
-**BS-2**〔通用〕依赖版本三层管理，缺一即不合规：① Boot BOM 已托管的依赖（Spring Security、Spring AMQP、Spring Data Redis、Lettuce、mysql-connector-j、Lombok、Jackson、Caffeine、JUnit）不写 `<version>`；② BOM 之外的 MyBatis-Plus、Knife4j（`com.baizhukui`）、Redisson、jjwt、MapStruct、Hutool——在根 pom 的 `<properties>` + `dependencyManagement` 统一锁死，`lombok-mapstruct-binding` 只在注解处理器路径中锁版本；③ 子模块只声明 groupId/artifactId，不出现 `<version>`。
+**BS-2**〔通用〕依赖版本三层管理，缺一即不合规：① Boot BOM 已托管的依赖（Spring Security、Spring AMQP、Spring Data Redis、Lettuce、mysql-connector-j、Lombok、Jackson、Caffeine、JUnit）不写 `<version>`；② BOM 之外的 MyBatis-Plus、Knife4j（`com.baizhukui`）、Redisson、jjwt、MapStruct、Hutool——在 parent pom（`{app}-parent/pom.xml`）的 `<properties>` + `dependencyManagement` 统一锁死，`lombok-mapstruct-binding` 只在注解处理器路径中锁版本；③ 子模块只声明 groupId/artifactId，不出现 `<version>`。
 
-**BS-3**〔新建〕Maven 模块固定四个：`{app}-parent`（pom）、`{app}-common`、`{app}-framework`、`{app}-server`。common 只放响应体、异常、常量、枚举、工具；framework 只放安全、JWT、MyBatis-Plus、Redis、MQ 与 Web 全局配置；server 放启动类与业务模块包，业务类在 server 内按 SB-18「先模块后分层」。禁止新增业务域 Maven 模块，禁止把配置类放进 common 或 server。
+**BS-3**〔新建〕仓库布局与模块命名（缺一即不合规）：① 后端 Maven 工程收在独立目录 `{app}-parent/`，其 `pom.xml` 是唯一 parent（packaging=pom），`<modules>` 只列 `{app}-common`、`{app}-framework`、`{app}-server` 三个子模块；**仓库根不放 pom.xml，仓库根不是 Maven 工程**。② `{app}` 一律替换为项目名全小写（仓库目录 `INTERVIEW` → `interview-common`），模块目录名与 Maven artifactId 必须带 `{app}-` 前缀；禁止把 `common`、`framework`、`server`、`miniapp`、`admin` 等裸名用作目录名或 artifactId。正文可用 common/framework/server 指代模块角色，但产出目录树、pom、README 项目结构时必须写全前缀。③ 前端模块与 `{app}-parent/` 平级、各自独立工程、天然不进 Maven `<modules>`：命名 `{app}-<端名>`（`{app}-admin`、`{app}-miniapp`），同端多个时加业务后缀（`{app}-admin-ops`、`{app}-miniapp-wechat`）。④ 根级目录 `assets/`、`db/`、`deploy/`、`docs/`、`logs/`、`.vscode/` 不带前缀，与 `{app}-parent/` 平级。⑤ 职责边界：common 只放响应体、异常、常量、枚举、工具；framework 只放安全、JWT、MyBatis-Plus、Redis、MQ 与 Web 全局配置；server 放启动类与业务模块包，业务类在 server 内按 SB-18「先模块后分层」。禁止新增业务域 Maven 模块，禁止把配置类放进 common 或 server。
 
 **BS-4**〔通用〕认证固定 Spring Security 6（`SecurityFilterChain` Bean + lambda DSL）+ JWT（jjwt 0.13.0），会话 `STATELESS`，token 必须可撤销（Refresh Token 存 Redis 或 access token 黑名单）。禁止手写拦截器鉴权、禁止自研加解密。接线骨架见 `references/security-jwt.md`；越权、注入、脱敏、限流等安全基线按 `springboot-spec` 的 `references/security.md`。
 
@@ -44,14 +44,14 @@ description: |
 
 **BS-6**〔通用〕消息队列固定 RabbitMQ + Spring AMQP，发布确认、Outbox、手动 ack、消费幂等、死信等可靠性写法一律按 `rabbitmq-reliability` 执行，本技能不重复其结论；不引入第二套 MQ。
 
-**BS-7**〔通用〕默认栈之外的组件（Elasticsearch、Caffeine、Kafka/RocketMQ、Spring Cloud 等）先按 `references/versions.md` 的「扩展位」核对触发条件，经用户确认后引入，并把选型与理由写进项目 README 技术栈表；扩展件版本同样在根 pom 锁死。
+**BS-7**〔通用〕默认栈之外的组件（Elasticsearch、Caffeine、Kafka/RocketMQ、Spring Cloud 等）先按 `references/versions.md` 的「扩展位」核对触发条件，经用户确认后引入，并把选型与理由写进项目 README 技术栈表；扩展件版本同样在 parent pom 锁死。
 
 ## 三、按场景读取
 
 | 场景 | 参考文件 |
 | --- | --- |
 | 版本基线、BOM 托管清单、核实来源、扩展位触发条件（ES/Caffeine/MQ/Boot 4）、已知风险 | `references/versions.md` |
-| 四模块骨架：目录布局、各模块 pom 要点、依赖清单、起步顺序、README 交付 | `references/scaffold.md` |
+| 仓库顶层布局（含 `{app}-miniapp` / `{app}-admin` / `assets` / `deploy` / `logs`）、三模块骨架、各模块 pom 要点、依赖清单、起步顺序、README 交付 | `references/scaffold.md` |
 | 认证骨架：Security 6 过滤器链、jjwt 用法、token 结构与 Redis 键、登出 | `references/security-jwt.md` |
 
 ## 四、与其他技能的分工

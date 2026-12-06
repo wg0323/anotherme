@@ -10,11 +10,13 @@
 | `Geeker-Admin` | 8.1k Star，Vue3 + Vite + Element Plus + TS + Pinia | 需求简单、只要 CRUD 与基础布局时更轻 |
 
 ```bash
-git clone https://github.com/pure-admin/vue-pure-admin.git my-admin
-cd my-admin
+git clone https://github.com/pure-admin/vue-pure-admin.git xxx-admin   # 目录固定 {app}-admin，xxx 换项目名全小写
+cd xxx-admin
 rm -rf .git          # 换成自己的仓库
 # 改 package.json 里的 name/version，按模板 README 安装依赖
 ```
+
+目录名固定 `{app}-admin`（如 `interview-admin`），与 `backend-stack` 的仓库布局一致；单独仓库时仓库根即该目录，不加前缀。
 
 不要用 `npm create vue` 从零搭后台：登录态、动态菜单、权限路由、统一布局这四件事都要自己重写一遍，与“前端不是强项”的前提相悖。
 

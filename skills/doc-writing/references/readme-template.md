@@ -74,13 +74,22 @@
 
 ```text
 project-root/
-├── xxx-server/          # 后端模块
-│   ├── src/main/java/
-│   └── src/main/resources/
-├── xxx-admin-web/       # 前端管理后台
-├── xxx-uniapp/          # 小程序/App
-└── docs/                # 文档
+├── xxx-parent/          # 后端 Maven 聚合根（pom.xml 在这里，仓库根不放 pom）
+│   ├── xxx-common/      # 公共模块：响应体、异常、常量、工具
+│   ├── xxx-framework/   # 框架模块：安全、持久化、缓存、消息配置
+│   └── xxx-server/      # 后端模块：启动类与业务代码
+│       ├── src/main/java/
+│       └── src/main/resources/
+├── xxx-admin/           # PC 管理后台（Vue3 + Element Plus）
+├── xxx-miniapp/         # 小程序/App（uni-app）
+├── assets/              # 设计稿、效果图等 UI 资源
+├── db/                  # 建表与初始化 SQL
+├── deploy/              # 部署资产：docker-compose、nginx、启动脚本
+├── docs/                # 文档
+└── logs/                # 运行日志
 ```
+
+模块目录一律带项目名前缀（`xxx` 换实际项目名全小写）；后端 Maven 聚合根为 `xxx-parent/`，仓库根不放 `pom.xml`；前端模块与 `xxx-parent/` 平级，同端多个时加业务后缀（`xxx-admin-ops`、`xxx-miniapp-wechat`）；根级 `assets/`、`db/`、`deploy/`、`docs/`、`logs/` 不带前缀。命名以 `backend-stack` 的 `references/scaffold.md` 为准。
 
 ## 环境要求
 
@@ -98,9 +107,10 @@ project-root/
 cmd /c "mysql -u root -p < db\schema.sql"
 
 # 2. 修改配置（数据库/Redis 连接）
-# 文件：src/main/resources/application-dev.yml
+# 文件：xxx-parent/xxx-server/src/main/resources/application-dev.yml
 
-# 3. 激活 dev Profile 启动
+# 3. 进入后端 Maven 聚合根，激活 dev Profile 启动
+cd xxx-parent
 mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
@@ -170,4 +180,4 @@ A: 解决方法...
 ## 六、单模块与 monorepo
 
 - 单模块项目：直接用第三节的完整模板，删掉与本模块无关的小节（如纯后端工程删掉「前端启动」「uni-app / 小程序」）。
-- monorepo（前后端 + 小程序同仓）：沿用同一骨架，「项目结构」列出所有模块目录，「快速开始」按端分小节，「技术栈」表格合并列出各端技术，子模块不再单独写 README。
+- monorepo（前后端 + 小程序同仓）：沿用同一骨架，「项目结构」列出所有模块目录，「快速开始」按端分小节，「技术栈」表格合并列出各端技术，子模块不再单独写 README；后端收在 `{app}-parent/`（其 pom 为 Maven parent，仓库根不放 pom），前端模块与其平级、同端多个加业务后缀；根级 `assets/`、`db/`、`deploy/`、`docs/`、`logs/` 不带前缀。

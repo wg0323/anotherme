@@ -15,7 +15,7 @@
 # 项目约定
 
 ## 前端
-- 前端代码位于 `frontend/`，基于 vue-pure-admin 二开。
+- 前端代码位于 `{app}-admin/`（或 `{app}-miniapp/`，模块命名见 `backend-stack`），基于 vue-pure-admin 二开。
 - 改动任何前端页面、组件、样式前，必须先加载 `ui-fidelity` 技能，并读取当前前端的 UI 基线文件。
 - 颜色 token、组件、图标只能取自基线白名单；白名单没有的停下询问，不要自造。
 ```
@@ -31,7 +31,7 @@
 
 **0. 定位仓库根与前端代码目录**
 
-有 git 时用 `git rev-parse --show-toplevel` 确认仓库根；前端代码可能在 `frontend/`、`web/`、`apps/admin/` 等子目录。记下这层相对关系并填入基线第 1 节，后续所有基准页路径都相对该目录书写。
+有 git 时用 `git rev-parse --show-toplevel` 确认仓库根；前端代码可能在 `{app}-admin/`、`{app}-miniapp/`、`web/` 等子目录（模块命名见 `backend-stack`）。记下这层相对关系并填入基线第 1 节，后续所有基准页路径都相对该目录书写。
 
 **1. 读 `package.json`**
 

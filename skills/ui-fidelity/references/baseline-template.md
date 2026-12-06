@@ -13,7 +13,7 @@
 
 | 项 | 填写内容 |
 | --- | -------- |
-| 前端代码目录（相对仓库根） | 例：`frontend/`、`web/`、`apps/admin/`；前端在仓库根时填 `./` |
+| 前端代码目录（相对仓库根） | 例：`{app}-admin/`、`{app}-miniapp/`、`web/`（模块命名见 `backend-stack`）；前端在仓库根时填 `./` |
 | 模板来源与版本 | 例：pure-admin/vue-pure-admin v7.0.0（精简版 pure-admin-thin v7.0.0） |
 | UI 组件库及版本 | 例：Element Plus 2.14 |
 | 样式方案 | 例：Tailwind CSS 4 + SCSS |

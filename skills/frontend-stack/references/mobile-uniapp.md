@@ -5,12 +5,14 @@
 ## 一、创建工程
 
 ```bash
-npx degit dcloudio/uni-preset-vue#vite-ts my-app
-cd my-app
+npx degit dcloudio/uni-preset-vue#vite-ts xxx-miniapp   # 目录固定 {app}-miniapp，xxx 换项目名全小写
+cd xxx-miniapp
 npm install
 npm run dev:h5          # 浏览器调试
 npm run dev:mp-weixin   # 产物在 dist/dev/mp-weixin，用微信开发者工具导入
 ```
+
+- 目录名固定 `{app}-miniapp`（如 `interview-miniapp`），与 `backend-stack` 的仓库布局一致；单独仓库时仓库根即该目录，不加前缀。
 
 - 用 TypeScript 模板（`vite-ts`），与 `uniapp-spec` 的 `<script setup lang="ts">` 要求一致。
 - 用 HBuilderX 直接打开该目录即可运行到手机、调用云打包；CLI 与 HBuilderX 可以共用同一个工程。

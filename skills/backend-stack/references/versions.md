@@ -19,7 +19,7 @@
 
 | 依赖 | 坐标 | 版本 | 版本来源 | 用途 |
 | --- | --- | --- | --- | --- |
-| Spring Boot | `org.springframework.boot:spring-boot-starter-parent` | 3.5.16 | 根 pom parent | 全家桶 BOM |
+| Spring Boot | `org.springframework.boot:spring-boot-starter-parent` | 3.5.16 | parent pom（`{app}-parent/pom.xml`） | 全家桶 BOM |
 | Spring Security | `org.springframework.security:*` | 6.5.11 | BOM | 认证授权 |
 | Spring AMQP | `org.springframework.amqp:spring-rabbit` | 3.2.12 | BOM | RabbitMQ |
 | Spring Data Redis | `org.springframework.data:spring-data-redis` | 3.5.13 | BOM | 缓存访问 |
@@ -39,10 +39,10 @@
 ## 三、版本管理三层
 
 1. Boot BOM 已托管的依赖一律不写 `<version>`：Security、AMQP、Data Redis、Lettuce、mysql-connector-j、Lombok、Jackson、Caffeine、JUnit。
-2. BOM 之外的版本一律在根 pom 的 `<properties>` + `dependencyManagement` 统一锁死：MyBatis-Plus、Knife4j（`com.baizhukui`）、Redisson、jjwt、MapStruct（API 与 processor 共用版本）、Hutool（`hutool-core`）；`lombok-mapstruct-binding` 只在注解处理器路径中锁版本，不参与 `dependencyManagement`。
+2. BOM 之外的版本一律在 parent pom 的 `<properties>` + `dependencyManagement` 统一锁死：MyBatis-Plus、Knife4j（`com.baizhukui`）、Redisson、jjwt、MapStruct（API 与 processor 共用版本）、Hutool（`hutool-core`）；`lombok-mapstruct-binding` 只在注解处理器路径中锁版本，不参与 `dependencyManagement`。
 3. 子模块只声明 `groupId`/`artifactId`，不出现 `<version>`；发现子模块写版本即为版本漂移，改回父 pom。
 
-根 pom 骨架片段：
+parent pom 骨架片段（`{app}-parent/pom.xml`）：
 
 ```xml
 <properties>
