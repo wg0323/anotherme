@@ -37,9 +37,9 @@ src/main/java/{basePackage}/
 │   ├── dto/
 │   ├── vo/
 │   ├── converter/                             # 存在 MapStruct 转换时创建，见 bean-conversion.md
-│   └── constant/  enums/  exception/  utils/  # 仅放只服务本模块的类
+│   └── constant/  enums/  exception/  util/   # 仅放只服务本模块的类
 ├── config/                                    # 全局：跨模块共享
-└── constant/  enums/  exception/  utils/      # 全局：跨模块共享
+└── constant/  enums/  exception/  util/       # 全局：跨模块共享
 ```
 
 放置判据：
@@ -69,7 +69,9 @@ src/main/java/{basePackage}/
 | `constant`  | 跨模块常量   | `CommonConstant`                            |
 | `enums`     | 跨模块枚举   | `YesNoEnum`                                 |
 | `exception` | 全局异常     | `BusinessException`                         |
-| `utils`     | 跨模块工具类 | `StringUtils`、`DateUtils`、`SecurityUtils` |
+| `util`      | 跨模块工具类 | `StringUtils`、`DateUtils`、`SecurityUtils` |
+
+工具类包名与类名分开判定：**包名单数 `util`，类名复数后缀 `{功能}Utils`**（如 `StringUtils`），不得因类名带 `Utils` 而把包写成 `utils`。
 
 ## 对象转换落点（强制）
 

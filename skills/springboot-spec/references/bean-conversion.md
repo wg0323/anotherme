@@ -18,7 +18,7 @@
 
 ## 二、统一工具类 BeanUtils
 
-框架层提供、业务层直接调用，不在业务代码里重复封装。单模块工程放根包 `utils`；多模块骨架放 `{app}-common` 的 `util` 包（模块划分见 `backend-stack`）。
+框架层提供、业务层直接调用，不在业务代码里重复封装。包名固定单数 `util`：单模块工程放根包 `util`，多模块骨架放 `{app}-common` 的 `util` 包（模块划分见 `backend-stack`）；类名保持复数后缀（`BeanUtils`、`ObjectUtils`），包名不随之写成 `utils`。
 
 ```java
 import cn.hutool.core.bean.BeanUtil;
