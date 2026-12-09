@@ -56,6 +56,14 @@ description: |
 **AN-24**〔通用〕质量门禁：提交前本地通过 `lint`、`ktlintCheck`、`detekt`；新增业务逻辑必须带单元测试，ViewModel/Repository/纯函数优先；协程测试用 `runTest` + `TestDispatcher` + `MainDispatcherRule`（`Dispatchers.setMain`），禁止 `Thread.sleep` 等待；UI 断言用语义节点，禁止断言像素坐标。
 **AN-25**〔存量〕废弃 API 不新增：`AsyncTask`、`IntentService`、`LocalBroadcastManager`、Kotlin Synthetics、`notifyDataSetChanged()`、`file://` URI、`MANAGE_EXTERNAL_STORAGE`、`GlobalScope`、`!!`、`configChanges` 规避重建、用 `dp` 替代 `sp`，替代方案与逐条处置见 `references/legacy-alibaba.md`。
 
+## 生产级差距维度（交付时对账）
+
+**默认落实**（本次需求已有功能直接按此写，不降级）：release 构建开启 R8 与 `shrinkResources`（AN-22）、备份与导出规则排除敏感数据（AN-20/AN-21）、权限时机与拒绝降级路径（AN-21）、崩溃分支不留白。
+
+**只列清单**（超出需求范围不实施，写入差距清单与最小生产方案）：release 签名与密钥管理（keystore 不入库）、混淆 mapping 归档、崩溃/ANR 监控上报、隐私合规检测（权限声明与 SDK 合规）、上架材料（商店信息与隐私标签）、升级策略（应用内更新 / 商店灰度）。
+
+存在差距时按 `common_rule` 的「生产级对齐与差距告知」输出三段式说明，差距与方案仅告知、不擅自实施。最小生产方案示例：debug 包验证 → release 签名 + R8 + 隐私政策（必须项），崩溃监控与商店隐私标签（增强项）。
+
 ## 常见错误速查（❌ → ✅）
 
 | 错误写法 | 正确写法 | 条款 |
@@ -96,5 +104,6 @@ description: |
 9. [AN-20][AN-21] 明文、证书、密钥、备份、PendingIntent、WebView、权限时序逐项通过。
 10. [AN-22]～[AN-24] 性能项、Version Catalog、三件套与单测已实际通过。
 11. [AN-25] 未新增废弃 API。
+12. [生产级差距] 存在生产级差距时，已按 `common_rule`「生产级对齐与差距告知」输出交付定位、差距清单与最小生产方案；默认落实项已直接落地。
 
 本自检属于生成者自证，不单独作为可交付结论；交付证据按 `code-gate` 格式给出。

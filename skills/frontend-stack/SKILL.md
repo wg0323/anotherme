@@ -39,7 +39,15 @@ description: |
 8. 新建前端工程交付 README：技术栈表、启动命令、打包命令、部署目录，按 `doc-writing` 的 `references/readme-template.md` 写。
 9. `uview-plus` 固定 `3.8.138`，不升级。它是 npm 上最后一个 MIT 版本（3.8.139 起官方转为付费授权：普通 99 元 / 源码 199 元），个人开发不采购授权，因此禁止 `npm update`、禁止 `^3.8.138` 范围写法、禁止从插件市场导入 3.8.139+ 源码。需要新版才有的修复时，换备选 `wot-design-uni`（MIT），不要升级。理由与判据见 `references/selection.md`。
 
-## 三、按场景读取
+## 三、生产级差距维度（交付时对账）
+
+**默认落实**（本次需求已有功能直接按此写，不降级）：真实接口与契约（禁 mock 写死，雪花 ID 按 `frontend-spec` 的 `references/api-contract.md` 透传）、loading / empty / error 三态与全局错误兜底、入参校验、`v-html` 收敛与敏感信息不进前端包。
+
+**只列清单**（超出需求范围不实施，写入差距清单与最小生产方案）：鉴权体系（token 刷新、路由守卫、按钮级权限）、构建与环境（env 分环境、生产 baseURL / 代理、sourcemap 策略）、可观测性（错误监控、埋点）、工程质量（lint / 类型检查进 CI、单测 / E2E）、部署（缓存策略、gzip、history 路由回退、CDN）。
+
+存在差距时按 `common_rule` 的「生产级对齐与差距告知」输出三段式说明，差距与方案仅告知、不擅自实施。最小生产方案示例：mock 页面 → 接真实接口 + 统一错误码处理 + 三态补全（必须项），token 刷新 + 错误监控接入（增强项）。
+
+## 四、按场景读取
 
 | 场景 | 参考文件 |
 | --- | --- |
@@ -47,7 +55,7 @@ description: |
 | 新建/改造移动端：工程创建、uview-plus 接入、多端差异、打包 | `references/mobile-uniapp.md` |
 | 选型依据、备选与切换条件、不用 Vant 的完整理由 | `references/selection.md` |
 
-## 四、与其他技能的分工
+## 五、与其他技能的分工
 
 | 维度 | 以谁为准 |
 | --- | --- |
