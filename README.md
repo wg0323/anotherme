@@ -15,6 +15,7 @@
 │   ├── gitflow\     # 示例技能：GitFlow 工作流规范
 │   └── _template\   # 新建技能的模板（下划线开头，不会被安装）
 └── scripts\
+    ├── update.bat       # 一键更新：挂载技能 + 同步规则 + 技能自检（日常唯一入口）
     ├── install.bat      # 安装：为各 IDE 创建指向 skills\ 的目录联接（末尾自动同步规则）
     ├── uninstall.bat    # 卸载：仅移除指向本仓库的联接，不碰其他内容
     ├── sync-rules.bat   # 规则同步入口（启动 sync-rules.ps1）
@@ -95,6 +96,12 @@ scripts\uninstall.bat --only=qodercn --dir="E:\qoder-cn-data\skills"
 ## 使用方法
 
 ```bat
+:: 一键更新（日常入口）：挂载新技能 + 同步规则 + 技能自检
+scripts\update.bat
+
+:: 一键更新但跳过技能自检
+scripts\update.bat --no-check
+
 :: 安装全部技能到所有已探测到的 IDE
 scripts\install.bat
 
@@ -127,7 +134,7 @@ scripts\sync-rules.bat --check
 
 `docs\common_rule.md` 是仓库中唯一保留的 **always_on 通用规则**（中文回复、代码质量准则、外部信息检索主干、安全与授权边界等跨场景硬约束）。与按需触发的技能不同，它常驻每次会话的上下文，因此保持精简；该文件**随版本库跟踪，克隆即可获得**。
 
-规则与技能的安装方式不同：技能是目录联接（改内容即时生效），规则是**文件副本**，改完源文件必须重新同步。`install.bat` 跑完会自动调用 `scripts\sync-rules.bat`；只改了 `docs\common_rule.md` 时单独跑它即可。推荐安装为**用户级规则**（对本机全部项目生效）：
+规则与技能的安装方式不同：技能是目录联接（改内容即时生效），规则是**文件副本**，改完源文件必须重新同步。`install.bat` 跑完会自动调用 `scripts\sync-rules.bat`；只改了 `docs\common_rule.md` 时单独跑它即可，或直接跑 `scripts\update.bat` 一步到位。推荐安装为**用户级规则**（对本机全部项目生效）：
 
 | IDE | 规则位置 | 同步方式 |
 | --- | -------- | ---- |
@@ -166,15 +173,15 @@ scripts\sync-rules.bat --force
 | 改动类型 | 是否需操作 | 说明 |
 | -------- | ---------- | ---- |
 | 修改技能内容（`SKILL.md` 正文、`references/*` 等文件内容） | 否 | 保存即生效，所有 IDE 自动同步 |
-| 修改 `docs\common_rule.md`（always_on 规则） | 是 | 规则是副本安装，运行 `scripts\sync-rules.bat`（`install.bat` 末尾也会自动调用） |
-| 新增 / 删除 / 重命名技能文件夹 | 是 | 联接按文件夹逐个创建，需重跑脚本 |
+| 修改 `docs\common_rule.md`（always_on 规则） | 是 | 规则是副本安装，运行 `scripts\sync-rules.bat`（`install.bat` 末尾也会自动调用）或一键 `scripts\update.bat` |
+| 新增 / 删除 / 重命名技能文件夹 | 是 | 联接按文件夹逐个创建，需重跑脚本（`scripts\update.bat` 一条命令完成） |
 
 - **改内容**：无需任何操作。唯一例外——修改了 `SKILL.md` frontmatter 里的 `description`（IDE 启动时缓存的常驻触发信息）时，需重载窗口 / 重启 IDE / 开新会话才会刷新。
 - **增删 / 改名文件夹**：重新运行安装脚本重建联接。
 
 ```bat
-:: 新增技能后：为新文件夹创建联接（已存在的自动跳过，幂等安全）
-scripts\install.bat
+:: 新增技能后：一键挂载新文件夹并同步规则（已存在的自动跳过，幂等安全）
+scripts\update.bat
 
 :: 删除或重命名技能后：先清理旧联接，再重新安装
 scripts\uninstall.bat
