@@ -33,6 +33,7 @@
 | `rabbitmq-reliability` | rabbitmq_rule | SpringBoot 接入 RabbitMQ，消息不丢不重；默认实施方案（Outbox、手动 ack、消费幂等、有界重试、死信重放）+ 样例代码与检查清单 |
 | `springboot-spec` | springboot_rule | SpringBoot 工程结构、对象转换（BeanUtils/MapStruct）、RESTful API 与写接口幂等、依赖注入、日志异常、单测、新建工程 README 交付 |
 | `java-spec` | java_rule + vscode_rule | Java 编码强制规范；VSCode Maven 项目初始化配置 |
+| `android-spec` | Android开发规范-Kotlin+Compose.md | Kotlin + Android（View / Compose）编码与工程规范：版本判档、命名与资源、空安全、协程与 Flow、Compose 状态与性能、模块分包与 DI、组件生命周期、线程存储、网络与 WebView 安全、权限隐私、构建与测试门禁 |
 | `frontend-spec` | 阿里巴巴前端规约 | HTML / CSS / JS / TS / React / Node.js 编码规范，含通用格式与前端安全基线 |
 | `solution-design` | common_rule（节选） | 需求方案设计：搜索先行禁止臆造、开源选型细则、输出要求 |
 | `external-research` | common_rule（节选） | 外部信息检索：工具命令/版本兼容/配置项/报错排查等场景，官方来源优先，辅助资料须交叉验证 |

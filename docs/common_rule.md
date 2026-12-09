@@ -10,6 +10,7 @@ trigger: always_on
 
 - 新建或改造前端时默认固定为：PC 管理后台 `Vue 3 + Element Plus`；移动端（H5 / 小程序 / App 一套代码）`uni-app + uview-plus@3.8.138`（锁定最后一个 MIT 版本，不升级、不买授权）；Windows 桌面小工具 `Tauri 2 + Vite + Vue 3 + TypeScript + Naive UI`（不引 Electron）。完整选型、起步模板与禁止项遵循 `frontend-stack` 与 `desktop-stack` 技能。
 - 仅当用户明确指定其他技术栈、或存量项目已用别的栈（以现有栈为准）时才偏离，不因“更先进/更流行”自行换栈。
+- Android 原生开发不属于上述默认栈：仅当用户明确要求原生 Android、或存量工程已是原生 Android 时使用 `android-spec`；移动端默认仍是 uni-app。
 
 ## 界面效果图确认门禁（强制）
 
@@ -38,6 +39,7 @@ trigger: always_on
 | 后端选型与工程骨架 | `backend-stack` + `springboot-spec` |
 | 前端选型与工程骨架（管理后台 / 移动端 / 桌面） | `frontend-stack`；桌面端另加 `desktop-stack` |
 | 移动端跨端方案 | `frontend-stack` + `uniapp-spec` |
+| Android 原生工程（Kotlin + View / Compose） | `android-spec` |
 | 数据模型与表结构 | `db-spec` |
 | 接口草案与分层 | `springboot-spec` |
 | 缓存策略、key 规划、TTL 与失效 | `cache-spec` |
