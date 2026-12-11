@@ -43,7 +43,7 @@ trigger: always_on
 | 数据模型与表结构 | `db-spec` |
 | 接口草案与分层 | `springboot-spec` |
 | 缓存策略、key 规划、TTL 与失效 | `cache-spec` |
-| 消息与异步方案 | `rabbitmq-reliability` |
+| 消息与异步方案 | `mq-reliability` + 对应 MQ 技能（RabbitMQ 为 `rabbitmq-reliability`） |
 
 - 默认栈技能已锁定结论的维度，直接采用其结论，只对偏离点做收益成本裁决，不重复做框架选型对比；用户明确要求重新选型、或存量项目已用其他栈时除外。
 - 方案阶段算一次绑定，进入实现阶段后按代码对象重新绑定；绑定表与台账写法遵循 `spec-gate`。

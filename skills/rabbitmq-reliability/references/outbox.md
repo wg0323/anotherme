@@ -1,40 +1,22 @@
-# 事务性 Outbox 与持久化补偿
+# 事务性 Outbox 的 Spring AMQP 实现
 
-业务数据已经写入数据库、消息又不允许丢失时，使用 Outbox 解决“数据库提交成功但 MQ 发送失败”的双写窗口。允许丢失的消息不必引入这张表和投递任务。
+通用骨架（表结构、状态机、投递流程、崩溃语义）以 `mq-reliability` 的 `references/outbox-generic.md` 为准；本文件只写 Spring AMQP 的落地映射，不重复通用流程。
 
-术语：本文的 `event_id` 即消息的 `message_id`，重试与重放保持不变；`publish_attempt` 是生产端第几次发送。
+## 与通用骨架的映射
 
-## 数据与状态
+| 通用骨架环节 | RabbitMQ / Spring AMQP 写法 |
+| --- | --- |
+| 发布调用 | `RabbitTemplate.convertAndSend` 异步发布，不在回调线程中立即连续重发 |
+| 业务标识透传 | `event_id` 写入 AMQP `messageId` |
+| 发送次数透传 | `publish_attempt` 写入应用自定义 header，同时传给 `CorrelationData` |
+| 发送确认 | correlated `publisher-confirm` 的 ACK / nack 回调按 `message_id + publish_attempt` 条件更新状态 |
+| 不可路由失败 | `publisher-returns`（mandatory）表示未路由到任何队列，标记路由失败并告警，拓扑修复后再重放；Return 后的迟到 ACK 不得覆盖为成功 |
+| 确认超时回收 | Confirm 长时间未到达时，定时任务回收超过 `lease_until` 的 `SENDING` 记录；超时结果未知，重发复用 `event_id` 并依赖消费幂等 |
+| 状态回写 | 回调只提取事件 ID、发送次数与结果，交给有界工作队列更新，不执行长耗时业务 |
+| 终态重放 | 达到重试上限的 `FAILED` 记录保留 payload 与 Exchange / routing key，按 `blueprint.md` 的重放要求处理（保持 `message_id` 不变，递增 `replay_attempt`） |
 
-在业务库建立 `mq_outbox` 表，至少包含：
+## AMQP 专属注意事项
 
-- 主键、创建时间、更新时间；
-- 全局唯一 `event_id`，重试和重发始终复用该值；
-- Exchange、routing key、消息类型和 JSON payload；
-- 状态：`PENDING`、`SENDING`、`SENT`、`FAILED`；
-- `publish_attempt`、`next_retry_time`、`lease_until`、最后错误摘要；
-- 用于防止多实例重复认领的乐观锁版本号，或项目已有的等价行锁机制。
-
-为 `event_id` 建唯一索引，并为投递扫描建立 `(status, next_retry_time)` 索引。消息体较大时单独存表，投递表只保留引用。不要因消息已发送就立即物理删除；按审计和重放要求设置保留期。
-
-## 投递流程
-
-1. 在同一个本地数据库事务中提交业务变更和 `PENDING` Outbox 记录，然后才能向调用方报告业务成功。
-2. 投递任务批量认领到期记录。多实例部署时使用数据库行锁、乐观锁或等价机制，不能只依赖 JVM 内存锁。
-3. 每次实际发布前递增 `publish_attempt`，写入 `SENDING` 和租约截止时间并提交，再异步调用 `RabbitTemplate`。
-4. 发布时将 `event_id` 写入 AMQP `messageId`，将本次 `publish_attempt` 放入应用自定义 header，同时传给 `CorrelationData`。
-5. Confirm ACK 后，仅当数据库中的事件 ID、发送次数和状态仍匹配时更新为 `SENT`。过期尝试的迟到回调不得覆盖新尝试状态。
-6. nack 时记录错误并计算下次重试时间；return 表示未路由到任何队列，应标记路由失败并告警，拓扑修复后再重放。Return 后的迟到 ACK 不得把该次发送覆盖为成功。
-7. Confirm 长时间未到达时，由定时任务回收超过 `lease_until` 的 `SENDING` 记录。超时是结果未知，可能已入队，重发必须复用 `event_id` 并依赖消费幂等。
-8. 达到重试上限后转为 `FAILED` 并告警，保留 payload 和路由信息，禁止删除或仅写日志。修复后由补偿任务或人工触发重放。
-
-nack/超时重试采用指数退避和随机抖动。重试上限、租约和保留期按业务恢复时间设置，不能统一硬编码为三次。
-
-## 崩溃与回调处理
-
-- 发布成功但应用来不及写入 `SENT` 就崩溃：恢复任务会再次发送，这是正常重复，由消费者幂等处理。
-- 发布调用抛异常：保持或恢复为可重试状态，由任务调度，不在回调线程中立即连续重发。
-- Confirm/Return 回调只提取事件 ID、发送次数和结果，再交给有界工作队列更新状态。不得执行长耗时业务或无限重发；工作队列饱和时保留 Outbox 原状态，由超时回收兜底。
-- Outbox 状态更新可批量进行以降低数据库压力，但批量确认前崩溃同样可能重发，不能以此取消消费幂等。
-
-需要监控待发送数量、最老待发送记录年龄、`SENDING` 超时数量、发布确认延迟和 `FAILED` 数量。只监控 RabbitMQ 队列长度看不到尚未进入 Broker 的 Outbox 故障。
+- 确认回调与 Return 回调的所有状态更新必须带 `publish_attempt` 条件，过期尝试的迟到回调不得覆盖新尝试状态。
+- 批量确认可降低数据库压力，但批量提交前崩溃同样可能重发，不能以此取消消费幂等。
+- 监控按通用骨架执行；此外关注 Confirm 延迟与 Return 计数。

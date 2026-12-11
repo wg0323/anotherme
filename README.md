@@ -31,7 +31,8 @@
 | 技能 | 来源 | 适用场景 |
 | ---- | ---- | -------- |
 | `gitflow` | git_rule | commit 规范、分支生命周期、发版/热修复流程 |
-| `rabbitmq-reliability` | rabbitmq_rule | SpringBoot 接入 RabbitMQ，消息不丢不重；默认实施方案（Outbox、手动 ack、消费幂等、有界重试、死信重放）+ 样例代码与检查清单 |
+| `rabbitmq-reliability` | rabbitmq_rule | RabbitMQ 实现层：SpringBoot 接入 RabbitMQ，消息不丢不重；Outbox（AMQP 映射）、手动 ack、消费幂等、有界重试、死信重放 + 样例代码与检查清单；通用决定见 `mq-reliability` |
+| `mq-reliability` | 新增 | 可靠消息最终一致性的 MQ 通用决定：本地消息表（Outbox）为默认方案，MQ 原生事务消息不作为默认路径；含通用骨架、失败兜底、实现层索引与输出契约 |
 | `springboot-spec` | springboot_rule | SpringBoot 工程结构、对象转换（BeanUtils/MapStruct）、RESTful API 与写接口幂等、依赖注入、日志异常、单测、新建工程 README 交付 |
 | `java-spec` | java_rule + vscode_rule | Java 编码强制规范；VSCode Maven 项目初始化配置 |
 | `android-spec` | Android开发规范-Kotlin+Compose.md | Kotlin + Android（View / Compose）编码与工程规范：版本判档、命名与资源、空安全、协程与 Flow、Compose 状态与性能、模块分包与 DI、组件生命周期、线程存储、网络与 WebView 安全、权限隐私、构建与测试门禁 |

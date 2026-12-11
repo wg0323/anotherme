@@ -8,10 +8,12 @@ description: |
   避免以关闭可靠性的方式换取吞吐量。含 Spring Boot 2.x（JDK 8）与 3.x（JDK 17+）两档写法差异：
   发布确认配置键、Return 回调接口、回调注册方式、javax/jakarta 校验包，先判档位再写代码与配置。
   含默认实施方案（Outbox、手动 ack、消费幂等、有界重试、死信重放）、失败矩阵与验证清单。
-  仅适用于 Spring Boot + Spring AMQP 技术栈。
+  通用可靠消息决定（本地消息表默认方案、适用边界、与 MQ 原生事务消息的取舍）以 `mq-reliability` 为准；本技能只覆盖 Spring Boot + Spring AMQP 的落地实现。
 ---
 
 # RabbitMQ 消息可靠性与性能规范
+
+本技能是实现层：通用可靠消息决定与 Outbox 通用骨架以 `mq-reliability` 为准，本技能只写 Spring AMQP 的落地写法，不重复通用结论。
 
 先判断消息是否允许丢失、是否要求抗 Broker 单节点故障、是否存在顺序约束，再选择配置；没有特殊理由时按下面的默认路线落地。可靠性目标是“至少一次投递 + 业务幂等”，不是承诺传输层绝不重复。
 
@@ -47,7 +49,7 @@ description: |
 | 默认实施路线：边界判断、幂等选型、Outbox/消费/死信状态机、时间参数、失败矩阵 | `references/blueprint.md` |
 | 档位判定、发布确认键与 Return 回调的三档对照、回调注册方式、弃用警告排查 | `references/version-diff.md` |
 | 连接配置、手动 ack 参数基线与性能注意事项 | `references/config-template.md` |
-| 事务性 Outbox、状态恢复、数据库与 MQ 双写 | `references/outbox.md` |
+| 事务性 Outbox 的 Spring AMQP 实现映射、状态恢复、数据库与 MQ 双写 | `references/outbox.md` |
 | 生产者确认、Return、超时补偿、发送规范 | `references/producer.md` |
 | Exchange/Queue/Binding、quorum queue、DLQ、TTL | `references/declaration.md` |
 | 消费者手动 ack、事务幂等、异常分类、重试、死信处理 | `references/consumer.md` |

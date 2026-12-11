@@ -42,7 +42,7 @@ description: |
 
 **BS-5**〔通用〕缓存客户端固定 Spring Data Redis + Lettuce + Redisson：普通读写用 `StringRedisTemplate`/`RedisTemplate`，分布式锁与幂等状态用 Redisson；禁止引入 Jedis、禁止两套客户端并存。缓存服务端默认 Redis 8.x；6.2 仍兼容，既有环境照常使用。缓存写法（TTL 抖动、负缓存、cache-aside、击穿防护）一律按 `cache-spec` 执行。
 
-**BS-6**〔通用〕消息队列固定 RabbitMQ + Spring AMQP，发布确认、Outbox、手动 ack、消费幂等、死信等可靠性写法一律按 `rabbitmq-reliability` 执行，本技能不重复其结论；不引入第二套 MQ。
+**BS-6**〔通用〕消息队列固定 RabbitMQ + Spring AMQP，发布确认、Outbox、手动 ack、消费幂等、死信等可靠性写法一律按 `mq-reliability` 与 `rabbitmq-reliability` 执行（通用决定见前者，AMQP 实现见后者），本技能不重复其结论；不引入第二套 MQ。
 
 **BS-7**〔通用〕默认栈之外的组件（Elasticsearch、Caffeine、Kafka/RocketMQ、Spring Cloud 等）先按 `references/versions.md` 的「扩展位」核对触发条件，经用户确认后引入，并把选型与理由写进项目 README 技术栈表；扩展件版本同样在 parent pom 锁死。
 
