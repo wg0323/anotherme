@@ -9,7 +9,7 @@ project-root/
 ├── src/         # 源码：Java + resources，唯一可编译来源
 ├── db/          # 数据库可执行资产：schema.sql、初始化/迁移脚本，被 mysql 执行
 ├── docs/        # 给人读的说明性文档（组织规则见 doc-writing 技能 references/docs-structure.md）
-├── .vscode/     # IDE 配置：settings.json / launch.json
+├── .vscode/     # IDE 配置：settings.json / launch.json，本机配置文件，不入库
 ├── pom.xml      # Maven 构建配置
 └── target/      # 构建产物，已被 .gitignore 忽略
 ```
