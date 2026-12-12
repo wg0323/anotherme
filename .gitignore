@@ -5,6 +5,5 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# docs 目录：仅 common_rule.md 随版本库跟踪（供使用者手动安装的通用规则）
-/docs/*
-!/docs/common_rule.md
+# docs 目录：纯本地资料（archive 等），不随版本库跟踪；通用规则在根目录 common_rule.md
+/docs/

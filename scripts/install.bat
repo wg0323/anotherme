@@ -6,7 +6,7 @@ rem ============================================================
 rem  anotherme skill installer
 rem  Mounts every skill under skills\ into each IDE's skills
 rem  directory via NTFS directory junction, then syncs the
-rem  always_on rule copy (docs\common_rule.md) into each IDE's
+rem  always_on rule copy (common_rule.md) into each IDE's
 rem  rule directory.
 rem
 rem  Usage:
@@ -80,7 +80,7 @@ echo Installed: %INSTALLED%    Skipped: %SKIPPED%    Failed: %FAILED%
 
 echo.
 rem rules are copy-installed (not junctioned), so sync them here instead of
-rem leaving a stale copy behind after every docs\common_rule.md edit
+rem leaving a stale copy behind after every common_rule.md edit
 if defined CUSTOM_DIR (
     echo [rules] skipped: custom --dir in use, run scripts\sync-rules.bat manually
     exit /b 0

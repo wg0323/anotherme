@@ -41,6 +41,11 @@ target/
 .env.local
 .env.*.local
 
+# 本地资产：数据库脚本/导出、部署配置、人读文档按个人约定不入库；需要随仓库共享时删掉对应行
+db/
+deploy/
+docs/
+
 # ============================================================
 # Spring Boot 后端
 # ============================================================
@@ -112,7 +117,7 @@ src-tauri/gen/schemas/
 | `gradle/libs.versions.toml`、`gradle.properties` | Android 版本统一入口（AN-23） |
 | `package.json` 与锁文件（`pnpm-lock.yaml` / `package-lock.json`） | 依赖版本锁定，frontend-stack 的依赖纪律 |
 | `application-dev.yml` 等非 local 配置 | 项目配置只有 `application-local.*` 属于个人 |
-| `db/`、`deploy/`、`docs/`、`assets/` | 建表脚本、部署资产、文档、设计稿（backend-stack 布局） |
+| `assets/` | 设计稿、效果图静态 HTML、图片等 UI 资源 |
 | `src-tauri/gen/android`、`src-tauri/gen/apple` | 移动端壳工程，重新生成会丢本地改动 |
 
 ## 四、常见误配

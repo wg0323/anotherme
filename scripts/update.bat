@@ -13,7 +13,7 @@ rem
 rem  Skill CONTENT edits need no script at all -- the junctions
 rem  read the sources live. Use this script after adding /
 rem  removing / renaming skill folders or editing
-rem  docs\common_rule.md.
+rem  common_rule.md.
 rem
 rem  Usage:
 rem    update.bat            Mount skills + sync rules + lint

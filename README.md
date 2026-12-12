@@ -8,9 +8,8 @@
 
 ```
 .
-├── docs\            # rule 资料库
-│   ├── common_rule.md  # 唯一保留的 always_on rule（跨场景硬约束，已瘦身，随版本库跟踪）
-│   └── archive\     # 已迁移为 skill 的历史 rule（存档，不再被 IDE 加载，不随版本库跟踪）
+├── common_rule.md   # 唯一保留的 always_on rule（跨场景硬约束，已瘦身，随版本库跟踪）
+├── docs\            # 本地资料库（archive 等），不随版本库跟踪
 ├── skills\          # 技能仓库（唯一真相源）
 │   ├── gitflow\     # 示例技能：GitFlow 工作流规范
 │   └── _template\   # 新建技能的模板（下划线开头，不会被安装）
@@ -133,9 +132,9 @@ scripts\sync-rules.bat --check
 
 ## 通用规则（common_rule.md）的安装与使用
 
-`docs\common_rule.md` 是仓库中唯一保留的 **always_on 通用规则**（中文回复、代码质量准则、外部信息检索主干、安全与授权边界等跨场景硬约束）。与按需触发的技能不同，它常驻每次会话的上下文，因此保持精简；该文件**随版本库跟踪，克隆即可获得**。
+`common_rule.md` 是仓库中唯一保留的 **always_on 通用规则**（中文回复、代码质量准则、外部信息检索主干、安全与授权边界等跨场景硬约束）。与按需触发的技能不同，它常驻每次会话的上下文，因此保持精简；该文件**随版本库跟踪，克隆即可获得**。
 
-规则与技能的安装方式不同：技能是目录联接（改内容即时生效），规则是**文件副本**，改完源文件必须重新同步。`install.bat` 跑完会自动调用 `scripts\sync-rules.bat`；只改了 `docs\common_rule.md` 时单独跑它即可，或直接跑 `scripts\update.bat` 一步到位。推荐安装为**用户级规则**（对本机全部项目生效）：
+规则与技能的安装方式不同：技能是目录联接（改内容即时生效），规则是**文件副本**，改完源文件必须重新同步。`install.bat` 跑完会自动调用 `scripts\sync-rules.bat`；只改了 `common_rule.md` 时单独跑它即可，或直接跑 `scripts\update.bat` 一步到位。推荐安装为**用户级规则**（对本机全部项目生效）：
 
 | IDE | 规则位置 | 同步方式 |
 | --- | -------- | ---- |
@@ -162,7 +161,7 @@ scripts\sync-rules.bat --force
 - Qoder / Qoder CN 的 frontmatter（`trigger: always_on`）与源文件完全一致，整文件覆盖最省事；
 - CodeBuddy 的 `.mdc` 会保留 `enabled`/`updatedAt`/`provider` 等 IDE 自管字段，只替换正文；规则文件靠正文里的 `springboot-spec` 识别，不依赖文件名（文件名可能被本地化成中文）；
 - `CLAUDE.md` 整文件由本仓库生成，首行是 `<!-- auto-generated ... -->` 标记。若其中还有别的内容（判断依据：既无标记、也不像规则副本），脚本默认**拒绝覆盖**，需显式 `--force`；
-- Cursor 的用户规则只存在于应用内（官方明确不落盘），脚本不会写任何文件，只在输出里打印提醒：改完 `docs\common_rule.md` 后需把正文重新粘贴到 Customize → Rules。想对单个项目生效，可改用 `<项目>\.cursor\rules\common_rule.mdc`（frontmatter 写 `alwaysApply: true`）或项目根 `AGENTS.md`；
+- Cursor 的用户规则只存在于应用内（官方明确不落盘），脚本不会写任何文件，只在输出里打印提醒：改完 `common_rule.md` 后需把正文重新粘贴到 Customize → Rules。想对单个项目生效，可改用 `<项目>\.cursor\rules\common_rule.mdc`（frontmatter 写 `alwaysApply: true`）或项目根 `AGENTS.md`；
 - 同步后需重启 IDE / 开新会话，规则才会重新注入。
 
 > 只想对单个项目生效时，可改用项目级规则目录（如 `<项目>\.qoder\rules\`、`<项目>\.codebuddy\rules\`、`<项目>\.cursor\rules\` 或 `<项目>\CLAUDE.md`）。
@@ -174,7 +173,7 @@ scripts\sync-rules.bat --force
 | 改动类型 | 是否需操作 | 说明 |
 | -------- | ---------- | ---- |
 | 修改技能内容（`SKILL.md` 正文、`references/*` 等文件内容） | 否 | 保存即生效，所有 IDE 自动同步 |
-| 修改 `docs\common_rule.md`（always_on 规则） | 是 | 规则是副本安装，运行 `scripts\sync-rules.bat`（`install.bat` 末尾也会自动调用）或一键 `scripts\update.bat` |
+| 修改 `common_rule.md`（always_on 规则） | 是 | 规则是副本安装，运行 `scripts\sync-rules.bat`（`install.bat` 末尾也会自动调用）或一键 `scripts\update.bat` |
 | 新增 / 删除 / 重命名技能文件夹 | 是 | 联接按文件夹逐个创建，需重跑脚本（`scripts\update.bat` 一条命令完成） |
 
 - **改内容**：无需任何操作。唯一例外——修改了 `SKILL.md` frontmatter 里的 `description`（IDE 启动时缓存的常驻触发信息）时，需重载窗口 / 重启 IDE / 开新会话才会刷新。
@@ -233,7 +232,7 @@ scripts\check-skills.bat
 
 ### 规范类技能的兜底：按对象类型加载
 
-规范类技能（写代码就该遵守的那一类）在本仓库额外有一层兜底：`docs\common_rule.md` 的「规范技能加载」一节，按**即将产出的对象类型**而非用户措辞匹配技能，并声明该加载不因任务小或内容已掌握而跳过。
+规范类技能（写代码就该遵守的那一类）在本仓库额外有一层兜底：`common_rule.md` 的「规范技能加载」一节，按**即将产出的对象类型**而非用户措辞匹配技能，并声明该加载不因任务小或内容已掌握而跳过。
 
 - 判定依据从“请求是否命中场景词”改为“要产出什么对象”，短任务与小改动没有豁免空间；
 - 加载时机覆盖计划阶段：编写实现计划或方案文档前先按将产出的对象类型完成技能绑定，计划须包含「技能绑定与冲突预案」一节，与技能铁律冲突的决定在计划阶段上报，不写入计划；

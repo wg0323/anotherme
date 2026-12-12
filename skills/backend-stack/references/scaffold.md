@@ -43,9 +43,9 @@
 ├── {app}-admin/                       # PC 管理后台（Vue3 + Element Plus），独立工程
 ├── {app}-miniapp/                     # 小程序/App（uni-app），独立工程；多个时 {app}-miniapp-<业务名>
 ├── assets/                            # 设计稿、效果图静态 HTML、图片等 UI 资源
-├── db/                                # 建表与初始化 SQL，人工执行（SB-15）
-├── deploy/                            # 部署资产：docker-compose、nginx.conf、启动脚本
-├── docs/                              # 人读文档，组织规则见 doc-writing 的 docs-structure.md
+├── db/                                # 建表与初始化 SQL，人工执行（SB-15），不入库
+├── deploy/                            # 部署资产：docker-compose、nginx.conf、启动脚本，不入库
+├── docs/                              # 人读文档，组织规则见 doc-writing 的 docs-structure.md，不入库
 └── logs/                              # logback 运行日志输出，git 忽略
 ```
 
