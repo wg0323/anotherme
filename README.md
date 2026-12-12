@@ -30,7 +30,7 @@
 
 | 技能 | 来源 | 适用场景 |
 | ---- | ---- | -------- |
-| `gitflow` | git_rule | commit 规范、分支生命周期、发版/热修复流程 |
+| `gitflow` | git_rule | commit 规范、分支生命周期、发版/热修复流程；多端 `.gitignore` 模板（后端/后台/uni-app/Android/Tauri） |
 | `rabbitmq-reliability` | rabbitmq_rule | RabbitMQ 实现层：SpringBoot 接入 RabbitMQ，消息不丢不重；Outbox（AMQP 映射）、手动 ack、消费幂等、有界重试、死信重放 + 样例代码与检查清单；通用决定见 `mq-reliability` |
 | `mq-reliability` | 新增 | 可靠消息最终一致性的 MQ 通用决定：本地消息表（Outbox）为默认方案，MQ 原生事务消息不作为默认路径；含通用骨架、失败兜底、实现层索引与输出契约 |
 | `springboot-spec` | springboot_rule | SpringBoot 工程结构、对象转换（BeanUtils/MapStruct）、RESTful API 与写接口幂等、依赖注入、日志异常、单测、新建工程 README 交付 |

@@ -43,6 +43,7 @@ npm run tauri dev
 
 ```text
 my-tool/
+├── .gitignore            # 按 gitflow 的 references/gitignore.md 生成（通用 + 前端公共 + Tauri 段）
 ├── src/                  # Vue 前端
 │   ├── api.ts            # 唯一的 invoke 出口 + 类型定义
 │   ├── components/

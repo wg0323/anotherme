@@ -6,8 +6,8 @@
 
 ```text
 {APP}/                                 # 仓库根：不是 Maven 工程，不放 pom.xml
-├── .vscode/                           # settings.json / launch.json（按 vscode_rule 初始化）
-├── .gitignore                         # target/、logs/、node_modules/、dist/、unpackage/、.idea/
+├── .vscode/                           # settings.json / launch.json（按 vscode_rule 初始化，不入库）
+├── .gitignore                         # 按 gitflow 的 references/gitignore.md 生成（通用 + 后端 + 前端公共 + uni-app + Android）
 ├── README.md                          # 全仓库只写一份（doc-writing 的 readme-template.md）
 ├── {app}-parent/                      # 后端 Maven 聚合根，mvn 在此目录执行
 │   ├── pom.xml                        # parent：packaging=pom，<modules> 只列下面三个后端模块

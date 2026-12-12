@@ -38,6 +38,7 @@ description: |
 7. 默认栈之外的框架、UI 库、微前端、SSR、新跨端方案，先给出收益与成本、经用户确认后才能引入。
 8. 新建前端工程交付 README：技术栈表、启动命令、打包命令、部署目录，按 `doc-writing` 的 `references/readme-template.md` 写。
 9. `uview-plus` 固定 `3.8.138`，不升级。它是 npm 上最后一个 MIT 版本（3.8.139 起官方转为付费授权：普通 99 元 / 源码 199 元），个人开发不采购授权，因此禁止 `npm update`、禁止 `^3.8.138` 范围写法、禁止从插件市场导入 3.8.139+ 源码。需要新版才有的修复时，换备选 `wot-design-uni`（MIT），不要升级。理由与判据见 `references/selection.md`。
+10. 新建前端工程根目录必须落 `.gitignore`（`node_modules/`、`dist/`、本地 env 进忽略，`package.json` 与锁文件入库），内容取 `gitflow` 的 `references/gitignore.md` 的「前端公共」段，不写空文件、不照抄网上模板。
 
 ## 三、生产级差距维度（交付时对账）
 

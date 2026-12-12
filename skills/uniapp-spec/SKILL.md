@@ -28,7 +28,7 @@ description: |
 
 ### 完整性校验
 
-- 根目录必含：`App.vue`、`main.js`、`index.html`、`manifest.json`、`pages.json`、`uni.scss`、`.gitignore`、`README.md`。
+- 根目录必含：`App.vue`、`main.js`、`index.html`、`manifest.json`、`pages.json`、`uni.scss`、`.gitignore`、`README.md`；`.gitignore` 内容取 `gitflow` 的 `references/gitignore.md`（通用 + 前端公共 + uni-app 段），禁止空文件。
 - 基础文件夹必含：`pages`（含 `index/index.vue`）、`static`、`components`、`uni_modules`、`unpackage`。
 - `manifest.json` 填全 H5/小程序/App 配置；`pages.json` 配全路由与窗口样式；`main.js` 标准 `createApp` 挂载；`App.vue` 含 `onLaunch`。
 

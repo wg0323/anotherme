@@ -88,6 +88,7 @@ description: |
 | 四大组件与生命周期、线程、存储、网络与 WebView 安全、权限隐私、性能与包体积 | `references/platform.md` |
 | Version Catalog、build-logic、lint/ktlint/detekt、CI 流水线、单元测试纪律 | `references/build-and-test.md` |
 | 废弃 API 黑名单与替代、阿里巴巴手册逐条处置 | `references/legacy-alibaba.md` |
+| 新建工程根目录 `.gitignore`（`.gradle/`、`build/`、`local.properties`、keystore） | `gitflow` 的 `references/gitignore.md` |
 
 ## 交付前自检（按条款对账）
 
