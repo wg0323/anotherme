@@ -50,10 +50,11 @@ description: |
 - **文件名固定**：项目根目录 `README.md`（与 `project.config.json`、`app.json` 同级，全大写 + `.md`），禁止 `readme.md`/`README.MD`/`README_CN.md`/`项目说明.md` 等变体。
 - 章节骨架、按项目类型裁剪与填写红线统一遵循 `doc-writing` 技能的 `references/readme-template.md`（唯一真相源，未安装该技能时按其骨架生成）。本栈差异项：
   - 环境要求写微信开发者工具版本 + 最低基础库版本 + AppID；
-  - 快速开始写「克隆 → 微信开发者工具导入项目根目录 → 填写 AppID →（使用 npm 时）工具栏构建 npm → 编译预览」；
+  - 界面预览覆盖主要页面，截图存仓库根 `assets/`；
+  - 快速开始写「克隆 → 微信开发者工具导入项目根目录 → 填写 AppID →（使用 npm 时）工具栏构建 npm → 编译预览」，命令逐条带注释；
   - 配置说明写 `config/` 各环境 URL 与 `project.config.json` 的 appid/setting；
   - 项目结构须体现 `pages`/`components`/`api`/`config`/`static`；
-  - 模板中的 `API 文档` 章节改名为 `接口地址与环境切换`，`部署指南` 改为 `上传与发布`（上传体验版 → 提交审核 → 发布）。
+  - 部署指南写上传体验版 → 提交审核 → 发布，章节名不改。
 
 ## 生产级差距维度（交付时对账）
 

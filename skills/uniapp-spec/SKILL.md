@@ -37,9 +37,9 @@ description: |
 - **文件名固定**：根目录 `README.md`（全大写 + `.md`），禁止 `readme.md`/`README.MD`/`README_CN.md`/`项目说明.md` 等变体。
 - 章节骨架、按项目类型裁剪与填写红线统一遵循 `doc-writing` 技能的 `references/readme-template.md`（唯一真相源，未安装该技能时按其骨架生成）。本栈差异项：
   - 环境要求写 Node 版本 + HBuilderX 或 CLI 版本 + 微信开发者工具版本；
-  - 快速开始写 `pnpm install` → `pnpm dev:h5` / `pnpm dev:mp-weixin`（并注明用微信开发者工具导入 `dist/dev/mp-weixin`）；
+  - 界面预览至少覆盖首页与主流程页面，截图存仓库根 `assets/`；
+  - 快速开始按「安装依赖 → 监听编译（`pnpm dev:mp-weixin`）→ 编译（`pnpm build:mp-weixin`）」给出逐条带注释的命令，并注明用微信开发者工具导入 `dist/dev/mp-weixin`；
   - 配置说明写 `manifest.json` 的 appid 与 `config/` 各环境接口地址；
-  - 模板中的 `API 文档` 章节改名为 `接口地址与环境切换`；
   - 部署指南写 H5 构建产物目录与小程序上传体验版流程；
   - 项目结构体现分包划分与主包 ≤2MB 约束。
 
