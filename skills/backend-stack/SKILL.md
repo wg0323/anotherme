@@ -44,7 +44,7 @@ description: |
 
 **BS-6**〔通用〕消息队列固定 RabbitMQ + Spring AMQP，发布确认、Outbox、手动 ack、消费幂等、死信等可靠性写法一律按 `mq-reliability` 与 `rabbitmq-reliability` 执行（通用决定见前者，AMQP 实现见后者），本技能不重复其结论；不引入第二套 MQ。
 
-**BS-7**〔通用〕默认栈之外的组件（Elasticsearch、Caffeine、Kafka/RocketMQ、Spring Cloud 等）先按 `references/versions.md` 的「扩展位」核对触发条件，经用户确认后引入，并把选型与理由写进项目 README 技术栈表；扩展件版本同样在 parent pom 锁死。
+**BS-7**〔通用〕默认栈之外的组件（Elasticsearch、Caffeine、Kafka/RocketMQ、Spring Cloud 等）先按 `references/versions.md` 的「扩展位」核对触发条件，经用户确认后引入，并把选型与理由写进项目 README 技术栈表；扩展件版本同样在 parent pom 锁死。Spring Cloud / 微服务方向已独立为 `microservice-stack` 技能，准入条件成立后按该技能执行。
 
 ## 三、按场景读取
 
@@ -59,6 +59,7 @@ description: |
 | 维度 | 以谁为准 |
 | --- | --- |
 | 选什么框架/中间件/版本、模块骨架 | 本技能 |
+| 微服务技术栈（Spring Cloud Alibaba）、多服务骨架、服务拆分/网关/链路 | `microservice-stack` |
 | 工程结构分包、分层、DI、日志、异常、幂等、API 文档注解、README | `springboot-spec` |
 | Java 编码规范 | `java-spec` |
 | 建表、字段、索引、SQL | `db-spec` |

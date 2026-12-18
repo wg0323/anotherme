@@ -123,7 +123,7 @@ mvn dependency:tree -Dincludes=org.springframework.security
 | Elasticsearch | 出现全文检索、复杂检索需求，明确以 ES 替代 MySQL 的 LIKE 与全文索引 | `elasticsearch-java` / Spring Data Elasticsearch（Boot 3.5 BOM 托管 8.18.x） | 独立任务接入；先定索引结构与 MySQL 数据同步方案；MySQL 仍为主库 |
 | Caffeine | 出现热点数据本地缓存需求 | `spring-boot-starter-cache` + Caffeine（BOM 3.2.4） | 单机缓存与 Redis 的失效同步方案一并设计；不使用 Ehcache |
 | Kafka / RocketMQ | RabbitMQ 明确不适配（高吞吐日志流、分区顺序要求等），且已立项 | 按到时最新稳定版评估 | 先在仓库补齐对应可靠性规范，再接入；禁止两套 MQ 并行 |
-| Spring Cloud / 微服务 | 单体多模块无法承载团队与部署边界，且已立项 | 独立评估，不纳入默认 | 不因"看起来先进"拆分 |
+| Spring Cloud / 微服务 | 单体多模块无法承载团队与部署边界，且已立项 | `microservice-stack` 技能（Spring Cloud Alibaba 2025.0.0.0 线） | 不因"看起来先进"拆分 |
 | Boot 4 迁移 | `springboot-spec` 完成 Boot 4 档扩写，或项目上公网且要求持续 OSS 安全补丁 | 届时以 4.1.x 起的最新支持线为准，重核全部坐标 | 整体迁移：坐标、配置键、API 同步换档，禁止 3.5 与 4.x 混档 |
 
 ## 五、已知风险

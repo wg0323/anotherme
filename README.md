@@ -44,6 +44,7 @@
 | `uniapp-spec` | uniapp_rule | uni-app（Vue3+Vite）跨端项目规范与项目生成约束（含 README 交付） |
 | `frontend-stack` | 新增 | 前端默认技术栈固定选型：后台 Vue3 + Element Plus、移动端 uni-app + uview-plus（锁 3.8.138），含起步模板、请求封装与禁止项 |
 | `backend-stack` | 新增 | 后端默认技术栈固定选型：JDK 17 + Spring Boot 3.5.16 单体多模块（parent/common/framework/server）、Security 6 + jjwt、MyBatis-Plus 3.5.19、MapStruct 1.6.3 + Hutool 5.8.48、Redis 8.x + Redisson、RabbitMQ；含版本三层管理、BOM 托管清单与扩展位（ES/Caffeine/Boot 4） |
+| `microservice-stack` | 新增 | 微服务默认技术栈与构建约束（Spring Cloud Alibaba 2025.0.0.0 + Spring Cloud 2025.0.3 + Boot 3.5.16）：Nacos 注册配置、Gateway 网关、OpenFeign、Sentinel、Micrometer Tracing + Zipkin、monorepo 模块骨架与命名、拆分与数据边界、服务间调用与避坑清单 |
 | `cache-spec` | 新增 | Redis 缓存使用规范：TTL 抖动、负缓存、cache-aside 顺序、key/大 key 约束；击穿单飞与布隆过滤器按条件启用，含默认参数、实现骨架与测试清单 |
 | `desktop-stack` | 新增 | Windows 桌面小工具固定栈：Tauri 2 + Vite + Vue3 + TS + Naive UI，含 Rust 命令封装、无边框/托盘/自启、NSIS/MSI 打包与 WebView2 依赖 |
 | `ui-fidelity` | 新增 | 开源前端模板二次开发的界面保真（PC 后台 + 移动端）：模板接入侦察、基准页锚定、资产白名单、禁止清单、交付自检 |

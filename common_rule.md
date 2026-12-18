@@ -37,6 +37,7 @@ trigger: always_on
 | 方案中的对象 | 必载技能 |
 | --- | --- |
 | 后端选型与工程骨架 | `backend-stack` + `springboot-spec` |
+| 微服务选型与工程骨架 | `microservice-stack` + `springboot-spec` |
 | 前端选型与工程骨架（管理后台 / 移动端 / 桌面） | `frontend-stack`；桌面端另加 `desktop-stack` |
 | 移动端跨端方案 | `frontend-stack` + `uniapp-spec` |
 | Android 原生工程（Kotlin + View / Compose） | `android-spec` |
