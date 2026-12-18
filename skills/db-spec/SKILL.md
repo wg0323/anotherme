@@ -67,7 +67,8 @@ description: |
 ## 脚本交付规约
 
 1. **人工执行**：建表、变更与初始化数据脚本一律手工执行——个人项目由开发者本人执行，公司项目由 DBA 审核后执行；脚本统一放工程 `db/` 目录，执行顺序在 README 写明，已执行过的脚本只增不改（没有 checksum 兜底，改历史脚本不会有人重跑）。
-2. **禁止启动期自动迁移**：不引入 Flyway/Liquibase，也不在应用启动时自动执行 SQL，工程侧细则见 `springboot-spec` 技能的 SB-15。
+2. **脚本字符集自保**：每个可独立执行的 `.sql` 脚本（建表、变更、初始化数据）首行必须写 `SET NAMES utf8mb4;`，不得依赖另一个脚本留下的会话状态；README 的导入命令必须带 `--default-character-set=utf8mb4`。`mysql` 命令行客户端默认 `character_set_client` 随客户端与机器配置而定（常见 `latin1`/`gbk`），脚本缺 `SET NAMES` 且导入命令未指定字符集时，UTF-8 中文注释与数据会被双重编码写坏且无法还原。
+3. **禁止启动期自动迁移**：不引入 Flyway/Liquibase，也不在应用启动时自动执行 SQL，工程侧细则见 `springboot-spec` 技能的 SB-15。
 
 ## 详细规范（按场景按需读取）
 

@@ -124,8 +124,8 @@ project-root/
 ### 后端启动
 
 ```bash
-# 1. 导入建表与初始化脚本（一次）
-cmd /c "mysql -u root -p < db\schema.sql"
+# 1. 导入建表与初始化脚本（一次）；--default-character-set=utf8mb4 防中文注释按客户端默认字符集写坏
+cmd /c "mysql --default-character-set=utf8mb4 -u root -p < db\schema.sql"
 
 # 2. 改配置：xxx-parent/xxx-server/src/main/resources/application-dev.yml（数据库、Redis 连接）
 
@@ -212,6 +212,7 @@ A: 解决方法...
 - 同一端有多条命令时放进同一代码块，按执行顺序排列并逐条编号注释（`# 1.`、`# 2.`），一条命令对应一条注释。
 - 类型检查、Lint、测试等附加命令按需追加在同一代码块，同样带注释说明用途；不需要就不写，不凑数。
 - 监听编译与编译的产物目录必须分别写明（`dist/dev/mp-weixin` / `dist/build/mp-weixin`），两者不得混用。
+- 后端导入 SQL 命令必须带 `--default-character-set=utf8mb4`；脚本自身首行 `SET NAMES utf8mb4;` 同样必带（两者缺一都可能把中文注释写坏，脚本侧细则见 `db-spec` 脚本交付规约）。
 
 ## 五、界面预览
 
@@ -243,6 +244,7 @@ A: 解决方法...
 - 禁止悬空链接：`更新日志`/`许可证` 指向的文件不存在时整节删除，不得留下死链；同理禁止引用不存在的图片与文档。
 - 目录锚点同步：增删章节后必须同步更新 `## 📋 目录` 列表，锚点与实际标题一致。
 - 命令可执行：`快速开始` 的每条命令必须能在该工程直接复制执行，端口、路径、文件名与工程实际一致，禁止照抄模板示例值。
+- 导入 SQL 命令带字符集参数：`mysql` 导入命令必须写 `--default-character-set=utf8mb4` 并用 `cmd /c` 包装（PowerShell 不支持 `<` 重定向）。
 - 版本写实：技术栈与环境要求写到实际使用的小版本系列（如 `3.2.x`、`8.0`、`18+`），禁止 `latest`、`最新版`、`x.x` 等含糊写法。
 - 代码块标注语言：所有代码块必须标语言类型（`bash`、`text`、`yaml` 等），禁止裸代码块。
 - 唯一 emoji：全文仅 `## 📋 目录` 一处标题带 emoji，其余标题不加 emoji 与装饰性符号。
