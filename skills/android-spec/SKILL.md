@@ -55,6 +55,7 @@ description: |
 **AN-23**〔通用〕依赖与构建：版本统一由 Version Catalog（`libs.versions.toml`）管理，模块内禁止硬编码版本号；release 禁止动态版本（`+`、`latest.release`、`SNAPSHOT`）；同一库不得并存多版本（`./gradlew dependencies` 排查，必要时 `constraints` 统一）；第三方 SDK 引入前评估体积、权限、隐私合规与 16KB page size 支持；编译配置收敛到 `build-logic` convention plugin，模块只写差异。
 **AN-24**〔通用〕质量门禁：提交前本地通过 `lint`、`ktlintCheck`、`detekt`；新增业务逻辑必须带单元测试，ViewModel/Repository/纯函数优先；协程测试用 `runTest` + `TestDispatcher` + `MainDispatcherRule`（`Dispatchers.setMain`），禁止 `Thread.sleep` 等待；UI 断言用语义节点，禁止断言像素坐标。
 **AN-25**〔存量〕废弃 API 不新增：`AsyncTask`、`IntentService`、`LocalBroadcastManager`、Kotlin Synthetics、`notifyDataSetChanged()`、`file://` URI、`MANAGE_EXTERNAL_STORAGE`、`GlobalScope`、`!!`、`configChanges` 规避重建、用 `dp` 替代 `sp`，替代方案与逐条处置见 `references/legacy-alibaba.md`。
+**AN-26**〔通用〕界面素材：图标用 Material Symbols / 项目既有 vector asset（`ic_` 资源）或设计稿导出素材；头像、小图、插画用真实图片资源（设计稿导出、用户素材、图库或图片生成工具）放入 `res/drawable` 或 `assets/`；禁止用 `Text` 单个汉字 / 首字母、emoji、色块加文字充当图标或头像；有设计稿时按 `docs/design-assets.md` 资产清单使用，完整规则见 `ui-fidelity` 技能的 `references/design-assets.md`。
 
 ## 生产级差距维度（交付时对账）
 
@@ -76,6 +77,7 @@ description: |
 | `lifecycleScope.launch { flow.collect { } }` | `repeatOnLifecycle(STARTED) { flow.collect { } }` | AN-9 |
 | `Modifier.padding(8.dp).background(...)` 想要内衬背景 | `Modifier.background(...).padding(8.dp)` | AN-10 |
 | `Thread.sleep(1000)` 等异步结果 | `advanceTimeBy(1000)` / `runCurrent()` | AN-24 |
+| `Text("家")` 加圆角色块当头像 / 图标 | `Icon` / `Image` 加载真实图标或图片资源 | AN-26 |
 
 ## 详细规范（按场景读取）
 
@@ -106,5 +108,6 @@ description: |
 10. [AN-22]～[AN-24] 性能项、Version Catalog、三件套与单测已实际通过。
 11. [AN-25] 未新增废弃 API。
 12. [生产级差距] 存在生产级差距时，已按 `common_rule`「生产级对齐与差距告知」输出交付定位、差距清单与最小生产方案；默认落实项已直接落地。
+13. [AN-26] 图标与图片为真实素材或既有矢量资源，无文字 / emoji / 色块冒充；有设计稿时已按资产清单使用。
 
 本自检属于生成者自证，不单独作为可交付结论；交付证据按 `code-gate` 格式给出。

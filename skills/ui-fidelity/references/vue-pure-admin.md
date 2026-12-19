@@ -150,7 +150,8 @@ const {
 
 - 统一用 `useRenderIcon()` 渲染：`:icon="useRenderIcon(Refresh)"`，或直接传字符串 `useRenderIcon('ri/search-line')`。
 - 图标集只有 `@iconify` 下的 `ri`（Remix Icon）与 `ep`（Element Plus），以 `~icons/ri/xxx`、`~icons/ep/xxx` 形式引入。
-- **禁止**：安装新图标库、在模板里直接写 `<IconXxx />` 组件、用 emoji 代替图标。
+- 设计稿自带图标时：先按 `references/design-assets.md` 导出使用；`ri` / `ep` 有语义相近的用图标集；都没有时从开源图标库下载同风格单个 SVG 放 `src/assets/design/`，登记 `docs/design-assets.md`，用项目已有 SVG / 图片方式渲染。
+- **禁止**：安装新图标库（含为单个图标新增整套依赖）、在模板里直接写 `<IconXxx />` 组件、用 emoji 或单个汉字 / 色块冒充图标与头像。
 
 ## 6. 正反例对照
 

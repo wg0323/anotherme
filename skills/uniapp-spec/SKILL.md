@@ -21,6 +21,7 @@ description: |
 2. **请求与路由**：禁裸调 `uni.request`，必须二次封装（拦截器/Token/错误处理）；跳转优先 JS-API 便于埋点，禁硬编码路由。后端返回雪花 ID（字符串形式）时，ID 一律按字符串透传，禁止 `Number()` / `parseInt()` 与按 ID 比较排序，契约见 `frontend-spec` 的 `references/api-contract.md`。
 3. **跨端适配**：样式优先 `rpx`（px 仅限 H5/1px 边框）；条件编译 `#ifdef` 仅必要时用；区分页面生命周期（onLoad）与组件生命周期（onMounted）。
 4. **性能与体积**：导航栏/TabBar 优先原生配置；大图走 CDN；微信主包 ≤2MB；按需分包优化首屏。
+5. **界面素材**：图标用 uview-plus `up-icon` 或设计稿导出素材；头像、小图、插画用真实图片文件并落盘 `src/static/`；禁止用单个汉字、首字母、emoji、色块加文字冒充。有设计稿时按 `docs/design-assets.md` 清单使用，完整规则见 `ui-fidelity` 技能的 `references/design-assets.md`。
 
 ## 三、AI 生成项目硬性约束（最高优先级）
 

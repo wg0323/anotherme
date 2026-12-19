@@ -47,7 +47,7 @@
 | `microservice-stack` | 新增 | 微服务默认技术栈与构建约束（Spring Cloud Alibaba 2025.0.0.0 + Spring Cloud 2025.0.3 + Boot 3.5.16）：Nacos 注册配置、Gateway 网关、OpenFeign、Sentinel、Micrometer Tracing + Zipkin、monorepo 模块骨架与命名、拆分与数据边界、服务间调用与避坑清单 |
 | `cache-spec` | 新增 | Redis 缓存使用规范：TTL 抖动、负缓存、cache-aside 顺序、key/大 key 约束；击穿单飞与布隆过滤器按条件启用，含默认参数、实现骨架与测试清单 |
 | `desktop-stack` | 新增 | Windows 桌面小工具固定栈：Tauri 2 + Vite + Vue3 + TS + Naive UI，含 Rust 命令封装、无边框/托盘/自启、NSIS/MSI 打包与 WebView2 依赖 |
-| `ui-fidelity` | 新增 | 开源前端模板二次开发的界面保真（PC 后台 + 移动端）：模板接入侦察、基准页锚定、资产白名单、禁止清单、交付自检 |
+| `ui-fidelity` | 新增 | 开源前端模板二次开发的界面保真（PC 后台 + 移动端）与设计稿资产交割：模板接入侦察、基准页锚定、资产白名单、设计稿图标/图片导出与 `docs/design-assets.md` 清单、禁止文字冒充图标/头像、交付自检 |
 | `test-execution` | 新增 | 测试范围决策与执行纪律：全量成本三档、变更分级与影响面推导、冒烟清单、止损信号、停止后排查、收尾清理自产进程与临时产物 |
 | `code-gate` | 新增 | AI 生成代码的交付验收门禁：改动分级（可委托/必须读懂/禁止外包）、ArchUnit 架构断言与 Enforcer 禁令、变异测试、契约比对、独立审查、交付证据格式 |
 | `spec-gate` | 新增 | 规范遵循度门禁：技能绑定表、规范偏差台账（遵守/不适用/偏差三态）、阶段重入触发、六种绕行模式识别，把“应该遵守”变成可逐行检查的工件 |

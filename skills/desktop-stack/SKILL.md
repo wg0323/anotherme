@@ -38,6 +38,7 @@ description: |
 10. 需管理员权限的操作不静默提权：检测后提示，并提供“以管理员身份重启”。
 11. 不做后端、账号、云同步、自动更新服务；确需时单独评估，不默认加。
 12. 新建工程交付 README：WebView2 依赖、Node/Rust/MSVC 版本、开发命令、打包命令与产物路径。
+13. 界面素材：图标用 `@vicons/*`（按需）或设计稿导出素材；头像、图片用真实素材并落盘 `src/assets/`；禁止用单个汉字、首字母、emoji、纯色色块加文字冒充图标与图片；有设计稿时按 `docs/design-assets.md` 资产清单使用。完整规则见 `ui-fidelity` 技能的 `references/design-assets.md`。
 
 ## 三、最小调用约定
 

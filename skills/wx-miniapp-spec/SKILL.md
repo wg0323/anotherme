@@ -40,6 +40,7 @@ description: |
 - 合理使用页面生命周期函数和组件生命周期函数。
 - 编写详细的代码注释，并在代码中添加必要的错误处理和日志记录。
 - 合理使用本地存储和缓存机制。
+- **界面素材**：图标用设计稿导出素材或本地 SVG/PNG（放 `static/`），头像、小图、插画用真实图片文件并落盘 `static/`；禁止用单个汉字、首字母、emoji、色块加文字冒充。有设计稿时按 `docs/design-assets.md` 清单使用，完整规则见 `ui-fidelity` 技能的 `references/design-assets.md`。
 - wx API 的回调形式必须 Promise 化：基础库 2.10.2+ 异步 API 不传 success/fail/complete 时默认返回 Promise，或自行封装 / 使用 `miniprogram-api-promise`（微信无内置 `wx.promisify`），禁止嵌套回调。
 - 组件 properties 必须声明类型和默认值，data 初始化必须完整。
 - 后端返回雪花 ID 时以字符串形式下发，`api` 层与页面一律按字符串透传，禁止 `Number(id)` / `parseInt(id)`；`wx.request` 的 `res.data` 已完成 JSON 解析，精度在解析瞬间即丢失，无法事后补救。契约见 `frontend-spec` 的 `references/api-contract.md`。

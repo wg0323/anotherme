@@ -17,7 +17,7 @@
 ## 前端
 - 前端代码位于 `{app}-admin/`（或 `{app}-miniapp/`，模块命名见 `backend-stack`），基于 vue-pure-admin 二开。
 - 改动任何前端页面、组件、样式前，必须先加载 `ui-fidelity` 技能，并读取当前前端的 UI 基线文件。
-- 颜色 token、组件、图标只能取自基线白名单；白名单没有的停下询问，不要自造。
+- 颜色 token、组件、图标以基线白名单和 `docs/design-assets.md` 为准；缺素材不要用文字、emoji 或色块自造占位。
 ```
 
 ## 一、先判形态

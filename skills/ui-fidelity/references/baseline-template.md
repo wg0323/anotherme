@@ -18,6 +18,7 @@
 | UI 组件库及版本 | 例：Element Plus 2.14 |
 | 样式方案 | 例：Tailwind CSS 4 + SCSS |
 | 图标方案 | 例：unplugin-icons + @iconify，`~icons/ri/*`、`~icons/ep/*` |
+| 设计资产清单（仓库根 docs/） | 例：`docs/design-assets.md`；无设计稿时写“无” |
 | 全局样式入口（相对前端代码目录） | 例：`src/style/tailwind.css`、`src/style/theme.scss`、`src/style/element-plus.scss` |
 | 包管理与 lint 命令（在前端代码目录执行） | 例：pnpm，`pnpm lint` |
 
@@ -78,6 +79,7 @@
 
 - 禁止引入新的 UI 库、CSS 框架、图标库、动画库。
 - 禁止新增设计令牌（颜色、字号、圆角、阴影、间距变量）。
+- 禁止用单个汉字、首字母、emoji、纯色块加文字或文字 SVG 充当图标、头像、小图或插画；缺素材按 `references/design-assets.md` 获取并登记。
 - 禁止自行新建通用组件——需要时先停下问人，由人决定是否沉淀。
 - 禁止批量改写既有页面的 class、结构或 props 命名。
 - 未经用户明确批准，禁止修改全局样式入口（第 1 节列出的文件）；批准项须记录在差异说明中。
@@ -92,3 +94,5 @@
 - [ ] 无未经批准的全局样式改动，无 `!important`；批准项已记录
 - [ ] 项目配置 lint 时已执行，本次新增错误清零，无关存量错误已记录并报告；未配置时标记不适用
 - [ ] 项目支持暗色主题时已切换检查，未支持时标记不适用
+- [ ] 有设计稿时，`docs/design-assets.md` 中本次涉及素材已全部使用并更新状态（已使用 / 替代），无遗漏或用默认图标替换
+- [ ] 本次改动无文字、emoji 或色块冒充的图标、头像、图片
