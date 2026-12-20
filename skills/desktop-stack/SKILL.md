@@ -38,7 +38,8 @@ description: |
 10. 需管理员权限的操作不静默提权：检测后提示，并提供“以管理员身份重启”。
 11. 不做后端、账号、云同步、自动更新服务；确需时单独评估，不默认加。
 12. 新建工程交付 README：WebView2 依赖、Node/Rust/MSVC 版本、开发命令、打包命令与产物路径。
-13. 界面素材：图标用 `@vicons/*`（按需）或设计稿导出素材；头像、图片用真实素材并落盘 `src/assets/`；禁止用单个汉字、首字母、emoji、纯色色块加文字冒充图标与图片；有设计稿时按 `docs/design-assets.md` 资产清单使用。完整规则见 `ui-fidelity` 技能的 `references/design-assets.md`。
+13. 界面素材：图标用 `@vicons/*`（按需）或设计稿导出素材；头像、图片用真实素材并落盘 `src/assets/`；禁止用单个汉字、首字母、emoji、纯色色块加文字冒充图标与图片；素材在效果图阶段按 `docs/design-assets.md` 资产清单落盘登记（有稿按稿、无稿按锚点页基线），开发按清单使用。完整规则见 `ui-fidelity` 技能的 `references/design-assets.md`。
+14. 新建或改造界面前，先按 `common_rule`「界面效果图确认门禁」确认静态 HTML 效果图（设计输入分级与交付清单见 `ui-fidelity` 技能的 `references/mockup-gate.md`）；确认前不搭 Tauri 工程、不写页面代码。
 
 ## 三、最小调用约定
 
@@ -77,7 +78,7 @@ export const api = {
 - 只覆盖 Windows。需要 macOS/Linux 同时交付时仍是 Tauri，但窗口效果、托盘、自启动要按平台分支，不能照搬这里。
 - 需要重型原生控件、COM 组件、驱动交互时评估 WPF / WinUI 3，不硬套 WebView。
 - 桌面小工具不为了“能联网”引入后端；确需服务端时按 `springboot-spec` 单独建。
-- HTML/CSS/JS/TS 语言规范归 `frontend-spec`；后台与移动端选型归 `frontend-stack`；模板内视觉保真归 `ui-fidelity`。
+- HTML/CSS/JS/TS 语言规范归 `frontend-spec`；后台与移动端选型归 `frontend-stack`；界面保真与效果图门禁归 `ui-fidelity`。
 - 方案设计阶段的入口与绑定归 `solution-design` + `common_rule`「方案与设计阶段的技能绑定」。
 
 ## 六、生产级差距维度（交付时对账）

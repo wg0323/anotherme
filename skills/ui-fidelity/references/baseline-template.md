@@ -18,7 +18,7 @@
 | UI 组件库及版本 | 例：Element Plus 2.14 |
 | 样式方案 | 例：Tailwind CSS 4 + SCSS |
 | 图标方案 | 例：unplugin-icons + @iconify，`~icons/ri/*`、`~icons/ep/*` |
-| 设计资产清单（仓库根 docs/） | 例：`docs/design-assets.md`；无设计稿时写“无” |
+| 设计资产清单（仓库根 docs/） | 例：`docs/design-assets.md`（效果图阶段产出，有无设计稿均登记；确无素材时填“无”） |
 | 全局样式入口（相对前端代码目录） | 例：`src/style/tailwind.css`、`src/style/theme.scss`、`src/style/element-plus.scss` |
 | 包管理与 lint 命令（在前端代码目录执行） | 例：pnpm，`pnpm lint` |
 
@@ -94,5 +94,5 @@
 - [ ] 无未经批准的全局样式改动，无 `!important`；批准项已记录
 - [ ] 项目配置 lint 时已执行，本次新增错误清零，无关存量错误已记录并报告；未配置时标记不适用
 - [ ] 项目支持暗色主题时已切换检查，未支持时标记不适用
-- [ ] 有设计稿时，`docs/design-assets.md` 中本次涉及素材已全部使用并更新状态（已使用 / 替代），无遗漏或用默认图标替换
+- [ ] `docs/design-assets.md` 中本次涉及素材已全部使用并更新状态（已使用 / 替代），无遗漏或用默认图标替换
 - [ ] 本次改动无文字、emoji 或色块冒充的图标、头像、图片
