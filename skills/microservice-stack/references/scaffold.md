@@ -1,6 +1,14 @@
 # 微服务仓库布局与模块骨架：从零到可启动
 
-本文给新建微服务仓库的目录布局、模块职责、命名、端口表、pom 要点、配置基线、本地中间件与起步顺序。服务内的分层、DTO/VO、幂等、日志、异常、安全写法按 `springboot-spec` 与 `java-spec` 执行；版本基线见 `references/versions.md`；消息、缓存、建表分别按 `mq-reliability` + `rabbitmq-reliability`、`cache-spec`、`db-spec`。
+本文给新建微服务仓库的目录布局、模块职责、命名、端口表、pom 要点、配置基线、本地中间件与起步顺序。服务内的分层、DTO/VO、幂等、日志、异常、安全写法按 `springboot-spec` 与 `java-spec` 执行；版本基线见 `references/versions.md`；消息、缓存、建表分别按 `mq-reliability` + `rabbitmq-reliability`、`cache-spec`、`db-spec`；拆分依据与设计记录按 `references/decomposition-methodology.md`。
+
+## 〇、拆分设计记录（动代码前门禁）
+
+- 按 `references/decomposition-methodology.md` 完成六步法，先在仓库 `docs/microservice-decomposition.md` 落盘：项目模式与判定（业务交付/学习技术验证）、学习目标与代码复用验证设计（学习模式必填）、业务能力/限界上下文与上下文映射、服务-表/库归属、同步调用图、跨服务写一致性、所有权与质量驱动、被否决方案（模板见方法论第四节）。
+- 后续目录布局、库名、端口表、网关路由、Feign 接口与事件契约必须与设计记录一致；未产出记录不得开始搭模块或写业务代码。
+- 设计记录中每个业务服务须有唯一业务能力、独立库/表归属与 owner；`gateway`、`auth` 属基础模块单列；不把监控、代码生成、任务调度等支撑工具默认拆成业务服务。
+- 学习/技术验证模式同样执行本门禁与第九节校验，并须记录学习目标、验证问题与成功标准，以及各服务的复用定位（平台/可跨项目业务能力候选/项目专属）与外部依赖；放宽的只是业务准入，工程规则不降。
+- 生成完成后按第九节验证；边界或一致性方案变化先更新设计记录，再改代码。
 
 ## 一、目录布局
 
@@ -38,7 +46,7 @@
 ├── assets/                              # 设计稿、效果图等 UI 资源
 ├── db/                                  # 按服务分目录：db/{service}/*.sql，人工执行（SB-15）
 ├── deploy/                              # docker-compose.yml、.env.example、nginx 等部署资产
-├── docs/
+├── docs/                                # 含 microservice-decomposition.md（MS-13）
 └── logs/
 ```
 
@@ -55,10 +63,10 @@
 | --- | --- | --- |
 | `{app}-common` | `Result<T>`、`PageResult<T>`、`BizException`、`ErrorCode`、枚举、常量、`BeanUtils` 等工具 | 不引 Spring Web、不连数据库、不放业务 |
 | `{app}-framework` | Security + JWT、Jackson 全局配置（Long→String，SB-14）、`@ControllerAdvice` 全局异常（SB-5）、Redis/MyBatis-Plus 基线配置、公共日志模板 | 不放业务逻辑；不引 mysql 驱动 |
-| `{app}-api` | 服务间 Feign 接口 + 跨服务 DTO + 事件契约 | 不放 Entity、实现类、Controller；不被业务服务实现反向依赖 |
+| `{app}-api` | 服务间 Feign 接口 + 跨服务 DTO + 事件契约 | 不放 Entity、实现类、Controller；不放共享 DB Entity/Mapper 实现模块；不被业务服务实现反向依赖 |
 | `{app}-gateway` | 路由、JWT 验签、CORS、限流入口、不可信头剥离 | 不做业务逻辑、不直连数据库、不引 Servlet 栈依赖 |
 | `{app}-auth` | 登录/注册/刷新/注销、JWT 签发、refresh token 存 Redis | 不承载业务领域逻辑 |
-| `{app}-{domain}-service` | 业务域 CRUD + 自有数据库 + 对外 REST + `/internal/**` 内部接口 + 发/收事件 | 不访问其他服务数据库；不依赖其他业务服务的实现模块 |
+| `{app}-{domain}-service` | 业务域 CRUD + 自有数据库 + 对外 REST + `/internal/**` 内部接口 + 发/收事件 | 不访问其他服务数据库；不依赖其他业务服务的实现模块；不共享 DB 实体/Mapper 模块 |
 
 ## 三、命名规则
 
@@ -207,6 +215,7 @@ management:
 ```
 
 - 本地 `application.yml` 只留启动必需项（服务名、端口、Nacos 地址、namespace、采样率）；数据源、Redis、业务开关等放 Nacos 对应 dataId，或走环境变量占位。
+- 每个业务服务的 Nacos dataId（`{spring.application.name}.yaml`）配置自己的数据源：`spring.datasource.url` 指向 `{app}_{service}` 库、账号为独立账号（与库同名，密码走环境变量）；禁止所有服务复用同一数据源或账号。
 - `spring.config.import` 的写法以 SCA 官方快速开始为准（`optional:nacos:{dataId}` 缺配置也能启动）；**禁止** `bootstrap.yml` 与 `shared-configs` / `extension-configs`（MS-7）。
 - 凭据与密钥（`NACOS_PASSWORD`、DB 密码、JWT 密钥）只写环境变量占位符，禁止写死进仓库。
 - Gateway 配置前缀是 2025.0 起的 `spring.cloud.gateway.server.webflux.*`；旧 `spring.cloud.gateway.routes` 已弃用，写旧前缀会在 5.x 静默失效。
@@ -272,7 +281,8 @@ volumes:
 
 ## 八、起步顺序（每步带验证点）
 
-1. 建 `{app}-parent/` 与 parent pom，及 `{app}-common`、`{app}-framework`、`{app}-api`、`{app}-gateway`、`{app}-auth`、第一个业务服务目录 → 验证：`cd {app}-parent && mvn -q compile` 通过；仓库根不存在 `pom.xml`；没有裸名模块目录。
+0. 完成 `docs/microservice-decomposition.md` 并通过第〇节门禁 → 验证：项目模式与判定、学习/复用目标、上下文映射、服务-表归属、同步调用图、一致性方案齐全；用户确认的扩展位（Seata/Saga/TCC）已记录（学习模式不按偏离处理）。
+1. 建 `{app}-parent/` 与 parent pom，及 `{app}-common`、`{app}-framework`、`{app}-api`、`{app}-gateway`、`{app}-auth`、第一个业务服务目录 → 验证：`cd {app}-parent && mvn -q compile` 通过；仓库根不存在 `pom.xml`；没有裸名模块目录；模块与记录一致。
 2. `docker compose -f deploy/docker-compose.yml up -d` → 验证：`http://127.0.0.1:18080` 能打开 Nacos 控制台；在控制台建好 `dev` namespace 与各 dataId。
 3. 配 gateway（application.yml、路由、JWT 验签过滤器）→ 验证：启动 `{app}-gateway`，Nacos 服务列表出现 `{app}-gateway`，`http://127.0.0.1:8080/actuator/health` 返回 UP。
 4. 配 auth（framework Security/JWT、登录接口）→ 验证：经网关调 `/auth/login` 能拿到 token；Nacos 列表出现 `{app}-auth`。
@@ -281,6 +291,11 @@ volumes:
 
 ## 九、交付前验证清单
 
+- `docs/microservice-decomposition.md` 存在且与代码一致：服务模块、数据库、端口、网关路由、Feign/事件契约逐项对得上；没有记录之外的服务/表。
+- 学习/技术验证模式的项目满足中大型门槛（≥3 个独立业务能力/子域 + 跨域流程/真实状态复杂度）；设计记录含学习目标、验证问题/成功标准、各服务复用定位（平台/可跨项目候选/项目专属）与外部依赖；工程规则与业务模式同样执行。
+- 每个业务服务的数据源指向自己的 `{app}_{service}` 库与独立账号；`db/{service}/` 有对应 DDL；无跨服务数据源、无跨服务表访问、无共享 DB 实体/Mapper 模块。
+- 同步调用图与设计记录一致；跨服务写走 Outbox/事件/幂等或记录中的 Saga/TCC 方案；显式编排/BFF 逐跳有超时、降级、幂等；无跨服务本地事务。
+- 每个业务服务有明确业务能力、owner 与质量驱动；不存在无驱动力凑数的纳米服务。
 - `mvn -q compile` 零错误；每个服务 `mvn -pl {module} -am package` 能独立出 jar。
 - Nacos 服务列表注册齐全；至少一条 `lb://` 路由经网关转发成功。
 - `spring.config.import` 生效：改 Nacos 上的配置能热更新（`@RefreshScope` 或 `@ConfigurationProperties` 验证）。
