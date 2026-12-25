@@ -5,7 +5,7 @@ description: |
   引用标准规范原文时核对现行状态与更新链。
   当用户查询或生成工具/命令行用法（kubectl、node/npm、docker 等）、版本兼容性与对应关系、
   配置项取值、依赖/平台 API 用法、报错排查、升级迁移、安全公告、规范标准原文时使用本技能。
-  不适用于开源项目/成熟方案检索选型（归 solution-design）。
+  不适用于开源项目/成熟方案检索选型与业务流程行业基准调研（归 solution-design）。
 ---
 
 # 外部信息检索规范
@@ -34,4 +34,5 @@ description: |
 - 用 `site:` 限定官方域名（如 `site:kubernetes.io`），或直接访问已知官方文档地址，不依赖搜索引擎自然排序；
 - 引用标准规范原文前核对文档状态与更新链：RFC 看 Status / Updated by / Obsoleted by / Errata（RFC Editor info 页），W3C 看 Recommendation / Candidate Recommendation / Working Draft 状态，Internet-Draft / Working Draft 只作趋势参考；
 - 引用标准写明「组织 + 文档编号 + 标题 + 状态/版本 + 章节」；标准条款与实际实现行为冲突时分别记录，不混写；标准组织清单与「标准 vs 开源」权威边界见 `solution-design` 技能的 `references/standards-bodies.md`；
-- 关键结论注明来源出处；官方来源与辅助资料冲突时，一律以官方为准。
+- 关键结论注明来源出处；官方来源与辅助资料冲突时，一律以官方为准；
+- 业务流程与行业惯例检索的证据分层、领域入口与输出模板见 `solution-design` 技能的 `references/business-flow-research.md`。

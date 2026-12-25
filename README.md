@@ -36,7 +36,7 @@
 | `java-spec` | java_rule + vscode_rule | Java 编码强制规范；VSCode Maven 项目初始化配置 |
 | `android-spec` | Android开发规范-Kotlin+Compose.md | Kotlin + Android（View / Compose）编码与工程规范：版本判档、命名与资源、空安全、协程与 Flow、Compose 状态与性能、模块分包与 DI、组件生命周期、线程存储、网络与 WebView 安全、权限隐私、构建与测试门禁 |
 | `frontend-spec` | 阿里巴巴前端规约 | HTML / CSS / JS / TS / React / Node.js 编码规范，含通用格式与前端安全基线 |
-| `solution-design` | common_rule（节选） | 需求方案设计：标准规范与开源实践双轨检索（权威边界与冲突裁决）、开源选型细则、输出要求 |
+| `solution-design` | common_rule（节选） | 需求方案设计：标准规范与开源实践双轨检索（权威边界与冲突裁决）、业务流程行业基准调研（证据分层 L1–L5、来源地图与检索词、业务流程基准输出）、开源选型细则、输出要求 |
 | `external-research` | common_rule（节选） | 外部信息检索：工具命令/版本兼容/配置项/报错排查/标准原文等场景，官方来源优先（标准原文核对状态与更新链），辅助资料须交叉验证 |
 | `db-spec` | db_rule | 建表/索引/SQL/ORM 规约，附标准建表 DDL 模板 |
 | `doc-writing` | doc_rule | Markdown 文档规范，附 README/CHANGELOG 模板（README 模板唯一真相源） |
