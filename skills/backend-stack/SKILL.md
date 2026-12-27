@@ -65,6 +65,7 @@ description: |
 | 建表、字段、索引、SQL | `db-spec` |
 | MQ 可靠性写法 | `rabbitmq-reliability` |
 | 缓存写法与穿透/雪崩/击穿防护 | `cache-spec` |
+| 支付/退款接入、通知回调、对账与渠道适配器 | `payment-spec` |
 | 测试范围与执行 | `test-execution` |
 | 交付验收与证据 | `code-gate` |
 | 前端与移动端选型 | `frontend-stack` |
