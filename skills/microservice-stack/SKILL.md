@@ -37,7 +37,7 @@ JDK 17 下的默认微服务方案：Spring Boot 3.5.16 + Spring Cloud 2025.0.3 
 
 **MS-11**〔通用〕服务间幂等与错误：写请求透传 `Idempotency-Key` / `Content-Digest`（SB-16）；服务间错误统一 `Result` + 错误码透传（ErrorDecoder）；Feign 降级用 `fallbackFactory` 显式失败或明确降级值，禁止吞异常当成功。
 
-**MS-12**〔新建〕本地环境与交付：本地中间件（Nacos 3.0.3 / MySQL / Redis / RabbitMQ / Zipkin）由 `deploy/docker-compose.yml` 一键起，Nacos 控制台宿主机映射 18080→容器 8080（避让网关 8080）；每个服务独立 Dockerfile；README 写清端口表、启动顺序与验证步骤；敏感值放 `deploy/.env` 不入库。
+**MS-12**〔新建〕本地环境与交付：本地中间件（Nacos 3.0.3 / MySQL / Redis / RabbitMQ / Zipkin）由 `deploy/docker-compose.yml` 一键起，Nacos 控制台宿主机映射 18080→容器 8080（避让网关 8080）；每个服务独立 Dockerfile；Compose 命名、资源限制与分档按 `deploy-spec`（顶层 `name: {app}`、每服务 `deploy.resources.limits` 占位）；README 写清端口表、启动顺序与验证步骤；敏感值放 `deploy/.env` 不入库。
 
 **MS-13**〔通用〕拆分设计记录与生成校验：按 `references/decomposition-methodology.md` 执行六步法；动代码前在仓库 `docs/microservice-decomposition.md` 落盘项目模式与判定（业务交付/学习技术验证）、学习目标与复用验证设计（学习模式必填）、上下文映射、服务-表/库归属、同步调用图、跨服务一致性、所有权与质量驱动；代码必须与记录一致，生成后按 `references/scaffold.md` 交付前验证清单逐项核对；高星项目只作验证样本，不得用其共享库等简化覆盖 MS-4；验证记录见 `references/project-validation.md`。
 
@@ -84,3 +84,4 @@ JDK 17 下的默认微服务方案：Spring Boot 3.5.16 + Spring Cloud 2025.0.3 
 | 消息可靠性 | `mq-reliability` + `rabbitmq-reliability` |
 | 测试范围与执行 | `test-execution` |
 | 交付验收与证据 | `code-gate` |
+| 容器编排、Compose 命名与资源限制 | `deploy-spec` |

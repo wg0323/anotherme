@@ -69,4 +69,5 @@ description: |
 | 测试范围与执行 | `test-execution` |
 | 交付验收与证据 | `code-gate` |
 | 前端与移动端选型 | `frontend-stack` |
+| 容器编排、Compose 命名与资源限制 | `deploy-spec` |
 | 方案设计阶段的入口与绑定 | `solution-design` + `common_rule`「方案与设计阶段的技能绑定」 |

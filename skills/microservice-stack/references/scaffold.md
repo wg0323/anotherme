@@ -223,12 +223,16 @@ management:
 ## 七、本地中间件（deploy/docker-compose.yml）
 
 ```yaml
+name: {app}              # 顶层显式固定 Compose 项目名，不依赖目录名（deploy-spec DS-2）
+
 services:
   nacos:
     image: nacos/nacos-server:v3.0.3
     container_name: {app}-nacos
     environment:
       MODE: standalone
+      JVM_XMS: 256m          # 镜像默认堆 1g，按容器 limit 调低（deploy-spec DS-5）
+      JVM_XMX: 512m
       NACOS_AUTH_ENABLE: "true"
       NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:?set NACOS_AUTH_TOKEN in deploy/.env}
       NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:?set NACOS_AUTH_IDENTITY_KEY in deploy/.env}
@@ -240,6 +244,11 @@ services:
     volumes:
       - nacos-data:/home/nacos/data
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: ${NACOS_MEM_LIMIT:-1g}
+          cpus: "${NACOS_CPU_LIMIT:-1.0}"
 
   mysql:
     image: mysql:8.4
@@ -250,12 +259,22 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: ${MYSQL_MEM_LIMIT:-768m}
+          cpus: "${MYSQL_CPU_LIMIT:-1.0}"
 
   redis:
     image: redis:8
     ports:
       - "6379:6379"
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: ${REDIS_MEM_LIMIT:-256m}
+          cpus: "${REDIS_CPU_LIMIT:-0.5}"
 
   rabbitmq:
     image: rabbitmq:4.3-management
@@ -263,12 +282,22 @@ services:
       - "5672:5672"
       - "15672:15672"
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: ${RABBITMQ_MEM_LIMIT:-512m}
+          cpus: "${RABBITMQ_CPU_LIMIT:-1.0}"
 
   zipkin:
     image: openzipkin/zipkin
     ports:
       - "9411:9411"
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: ${ZIPKIN_MEM_LIMIT:-384m}
+          cpus: "${ZIPKIN_CPU_LIMIT:-0.5}"
 
 volumes:
   nacos-data:
@@ -276,6 +305,7 @@ volumes:
 ```
 
 - 敏感值放 `deploy/.env`（加进 `.gitignore`），另提交 `deploy/.env.example` 模板（只写键名，不写真实值）；`NACOS_AUTH_TOKEN` 需 Base64 编码且长度达标（以 Nacos 官方要求为准）。
+- 资源限制默认值是 32G 开发机档（本栈中间件合计约 2.9G，容器总预算 ≤ 8G）；测试/生产按 `deploy-spec` 分档在部署机 `deploy/.env` 覆盖（如 `MYSQL_MEM_LIMIT=2g`），不改 compose 文件。
 - 本 compose 只用于本地开发；Nacos `MODE=standalone` 不是生产部署（生产需集群 + 持久化 + 鉴权）。
 - 首次打开 `http://127.0.0.1:18080` 会要求初始化管理员密码；随后在控制台创建 `dev` namespace 与各 dataId（`{app}-common.yaml`、`{app}-gateway.yaml`、`{app}-auth.yaml`、`{app}-user-service.yaml` …）。
 

@@ -56,6 +56,7 @@
 | `prod-troubleshooting` | 新增 | 线上故障排查与现场采集：定界与排查线路、主机 / JVM / 日志链路 / 中间件指标解读、症状决策表、止损留现场流程；开源工具优先（`sos report` / Arthas / async-profiler），受限时用 `scripts/diag.sh` 只读采集主机与 JVM 自动产出报告；不适用于开发环境工具链故障（归 `env-troubleshooting`） |
 | `test-data-spec` | 新增 | 生产测试数据真实感：生成测试/初始化/种子/mock/演示/效果图数据前先取真实样本并建数据画像，按画像生成并自检；禁止凭常识编造“洗车5次卡”式泛化模板；含取样方法、画像模板、card-mall 正反例、字段与产出物落位、自检清单 |
 | `payment-spec` | 新增 | 支付接入方标准（渠道无关）：业务层只依赖 `PayGateway`，渠道差异由适配器归一；覆盖统一模型与状态机、幂等调用、超时关单与查单补偿、异步通知、退款、对账、安全运维与上线门禁，附 17 条场景矩阵、评审勾选清单与渠道差异归一表 |
+| `deploy-spec` | 新增 | Docker 容器编排与资源限制：demo 单容器 / 正式 compose 分层、Compose 项目与容器命名（`{app}` / `infra-{name}`）、`deploy.resources.limits` 资源限制与开发/测试/生产三档预算、JVM 容器内存对齐（`MaxRAMPercentage`）、可复制 compose 基线与验证命令 |
 
 ### 学习类
 

@@ -65,6 +65,7 @@ trigger: always_on
 | 消息与异步方案 | `mq-reliability` + 对应 MQ 技能（RabbitMQ 为 `rabbitmq-reliability`） |
 | 支付 / 退款接入、渠道适配器、通知回调与对账 | `payment-spec` |
 | 测试数据、初始化/种子数据与演示/mock 数据 | `test-data-spec` |
+| 容器编排、Compose 命名与资源限制 | `deploy-spec` |
 
 - 默认栈技能已锁定结论的维度，直接采用其结论，只对偏离点做收益成本裁决，不重复做框架选型对比；用户明确要求重新选型、或存量项目已用其他栈时除外。
 - 方案阶段算一次绑定，进入实现阶段后按代码对象重新绑定；绑定表与台账写法遵循 `spec-gate`。
