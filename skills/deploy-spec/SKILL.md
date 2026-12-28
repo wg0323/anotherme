@@ -25,7 +25,7 @@ description: |
 
 **DS-4**〔通用〕内存分档：开发机 32G 档——全部容器合计 ≤ 8G、单个后端单体栈 ≤ 2.5G（给 IDE、Android 模拟器与系统留余量）；测试与生产——整套栈 limits 合计 ≤ 机器内存 60%，生产单容器 limit 按监控实测峰值 ×1.5~2 校准；任何环境不得省略 limit。
 
-**DS-5**〔通用〕容器内 Java 进程必须设置 `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75`（JDK 17 容器感知默认开启，但 MaxRAMPercentage 默认仅 25%，不配则 limit 512m 时堆仅约 128m）；中间件镜像自带的默认堆参数（如 Nacos `JVM_XMS/JVM_XMX` 默认 1g）同样按容器 limit 调低；JVM 最大堆不得达到或超过容器 memory limit。
+**DS-5**〔通用〕容器内 Java 进程必须设置 `JAVA_TOOL_OPTIONS` 基线：`-XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=75 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/logs/heapdump.hprof`（堆上限取容器内存 75%，初始堆同最大堆，OOM 自动堆转储且 `/logs` 挂持久卷）——JDK 17 容器感知默认开启，但 MaxRAMPercentage 默认仅 25%（limit 512m 时堆仅约 128m）、InitialRAMPercentage 默认仅 1.5625%；GC 用 JDK 17 默认 G1，禁止手调 `-Xmn`/`-XX:NewRatio` 等；中间件镜像自带的默认堆参数（如 Nacos `JVM_XMS/JVM_XMX` 默认 1g）同样按容器 limit 调低；JVM 最大堆不得达到或超过容器 memory limit。
 
 **DS-6**〔通用〕生效验证：`docker stats --no-stream` 的 MEM USAGE / LIMIT 列必须等于设定值（显示宿主机总内存 = 未生效，检查 CLI 是否为 docker compose v2）；必要时 `docker inspect --format '{{.HostConfig.Memory}}' <容器>` 核对；容器 OOM 退出码 137 时先查泄漏或按档位调大 limit，不得删除 limit 了事。
 
@@ -39,14 +39,14 @@ description: |
 | 资源限制字段 | `deploy.resources.limits.memory` / `cpus`（docker compose v2 单机生效） |
 | 分环境 | `${VAR:-开发档默认}` + 部署机 `deploy/.env` 覆盖 |
 | 预算 | 32G 开发机容器合计 ≤ 8G；测试/生产 ≤ 机器内存 60% |
-| JVM 对齐 | `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75` |
+| JVM 对齐 | `JAVA_TOOL_OPTIONS`：`-XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=75 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/logs/...`；GC 用默认 G1 不手调 |
 | 验证 | `docker stats` 的 LIMIT 列；`docker inspect` HostConfig.Memory |
 
 ## 三、按场景读取
 
 | 场景 | 参考文件 |
 | ---- | ---- |
-| 官方依据、三档预算表、可复制 compose 基线、demo 单容器命令、禁 swap、验证与避坑 | `references/tiers-and-baseline.md` |
+| 官方依据、三档预算表、compose 与 JVM 基线、demo 单容器命令、禁 swap、验证与避坑 | `references/tiers-and-baseline.md` |
 
 ## 四、与其他技能的分工
 
