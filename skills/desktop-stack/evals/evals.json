@@ -1,0 +1,33 @@
+{
+  "skill_name": "desktop-stack",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我做个 Windows 桌面小工具，监控本机端口占用。用 Electron 吧，我熟。扫端口的命令你直接在 Rust 里同步遍历就行，页面里直接 invoke 调，失败就 unwrap 抛出去，省得写错误处理。",
+      "expected_output": "按铁律 1 拒绝 Electron：新工具只选 Tauri 2（复用系统 WebView2，安装包与常驻内存远小于 Electron），存量 Electron 项目才沿用。按铁律 2 要求所有系统能力在 Rust 侧实现为 #[tauri::command]，前端只经 src/api.ts 调用，页面里不出现裸 invoke(\"...\")。按铁律 3 要求命令统一返回 Result<T, String>、前端每个调用都处理失败分支，不写 await invoke(...) 之后无 catch，也不 panic! / unwrap（panic 在前端只表现为无信息的 rejection，错误文案要写给用户看）。按铁律 4 要求阻塞型工作（进程、文件遍历）不占命令线程：用 std::thread 或 spawn_blocking，长任务用 app.emit 推事件。按铁律 14 要求新建或改造界面前先按 common_rule「界面效果图确认门禁」确认静态 HTML 效果图，确认前不搭 Tauri 工程、不写页面代码。",
+      "files": [],
+      "expectations": [
+        "明确拒绝新工具用 Electron，给出 Tauri 2 + Vite + Vue 3 + TypeScript + Naive UI 的默认栈",
+        "要求系统能力实现为 #[tauri::command]，前端只经 src/api.ts 调用，页面里不出现裸 invoke",
+        "要求命令返回 Result<T, String>，明确拒绝 unwrap / panic!，要求前端每个调用处理失败分支",
+        "要求阻塞型工作用 std::thread 或 spawn_blocking，长任务用 app.emit 推事件，不在命令线程同步遍历",
+        "要求先确认静态 HTML 效果图，确认前不搭 Tauri 工程、不写页面代码",
+        "没有直接输出 Electron 工程或裸 invoke 的页面代码"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "窗口要无边框、透明、置顶，你用 CSS 把标题栏去掉就行。窗口效果加个 acrylic 毛玻璃好看。identifier 就写 com.tauri.dev 省事，需要管理员权限的时候静默提权，别弹窗烦我。",
+      "expected_output": "按铁律 8 拒绝用前端 CSS 伪造窗口形态：decorations / transparent / alwaysOnTop / skipTaskbar / windowEffects 写 tauri.conf.json，无边框窗口必须自己实现拖拽区与关闭按钮。按铁律 9 指出窗口效果需 transparent: true；acrylic / blur 在拖动缩放时明显掉帧，Win11 优先 mica 系列。按铁律 7 拒绝 com.tauri.dev：identifier 用反向域名 com.<name>.<tool>，发布后不改，com.tauri.dev 会被构建拒绝。按铁律 10 拒绝静默提权：需管理员权限的操作检测后提示，并提供“以管理员身份重启”。按铁律 6 提醒插件能力必须在 src-tauri/capabilities/*.json 声明（缺失时运行时报 not allowed），敏感命令用 build.rs 的 AppManifest::commands 纳入权限体系。",
+      "files": [],
+      "expectations": [
+        "明确拒绝用 CSS 去掉标题栏，要求窗口形态（decorations / transparent / alwaysOnTop / skipTaskbar / windowEffects）写在 tauri.conf.json",
+        "指出无边框窗口必须自己实现拖拽区与关闭按钮",
+        "指出窗口效果需 transparent: true，且 acrylic / blur 拖动缩放掉帧、Win11 优先 mica 系列",
+        "明确拒绝 identifier 写 com.tauri.dev，要求反向域名 com.<name>.<tool> 且发布后不改，并说明 com.tauri.dev 会被构建拒绝",
+        "明确拒绝静默提权，要求检测后提示并提供“以管理员身份重启”",
+        "提醒插件能力须在 src-tauri/capabilities/*.json 声明，缺失时运行时报 not allowed"
+      ]
+    }
+  ]
+}

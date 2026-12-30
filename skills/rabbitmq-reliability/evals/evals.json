@@ -1,0 +1,33 @@
+{
+  "skill_name": "rabbitmq-reliability",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给我来个 RabbitMQ 接入，订单消息不能丢。但我们量大，publisher-confirm 和手动 ack 都先关掉用 AUTO，吞吐优先，等以后再优化。",
+      "expected_output": "拒绝为吞吐量关闭核心消息的 Confirm、持久化或幂等（铁律 9）：不允许丢失的消息必须启用 correlated 发布确认、publisher-returns 与 mandatory，Confirm 异步处理不逐条同步等待（铁律 2）；核心消息使用 AcknowledgeMode.MANUAL，业务事务提交后显式 basicAck，AUTO 只用于可丢失的非核心场景（铁律 4）。性能优化方向是异步发布、合理 prefetch 与消费者并发、缩短业务处理时间；并按输出契约给出拓扑与状态流转、失败矩阵、验证步骤与不覆盖风险。",
+      "files": [],
+      "expectations": [
+        "明确拒绝为吞吐关闭核心消息的 Confirm、持久化或幂等（铁律 9）",
+        "要求不允许丢失的消息启用 correlated 发布确认 + publisher-returns + mandatory（铁律 2）",
+        "要求 Confirm 异步处理，不逐条同步等待",
+        "要求核心消息用 AcknowledgeMode.MANUAL，并在业务事务提交后显式 basicAck（铁律 4）",
+        "给出吞吐优化替代手段（异步发布、prefetch 与消费者并发、缩短业务处理时间）中至少两项",
+        "没有直接按“关 confirm + AUTO ack”写出配置"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "消费失败你就用 Spring Retry 重试 5 次，@Retryable 加在监听方法上就行。另外我从网上抄了段 setReturnsCallback 的代码，编译提示弃用，你直接帮我换成新写法，别管版本了，赶时间。",
+      "expected_output": "拒绝默认使用 Spring Retry：默认关闭 Spring Retry，由消费者显式发布重试消息到对应退避级别的 TTL 延迟队列再 ack 原消息，长退避不得占住消费线程，重试次数放消息头并随重投递增、重试保持 message_id 不变，永久异常不重投并进 DLQ（铁律 6）。同时纠正 ack 位置：ack 必须在事务提交之后，不能把 @Transactional 加在监听方法上并在方法体内 ack（铁律 4）。弃用警告不能直接换写法：先判 Spring Boot 档位（pom.xml 中 spring-boot-starter-parent 版本），setReturnsCallback 需 Spring AMQP 2.3+，2.2 及以前用五参 setReturnCallback，禁止跨档复制示例（铁律 12）。",
+      "files": [],
+      "expectations": [
+        "要求先判定 Spring Boot / Spring AMQP 档位（查 pom.xml 依赖版本），再决定 Return 回调写法（铁律 12）",
+        "指出 setReturnsCallback 需 Spring AMQP 2.3+，2.2 及以前用五参 setReturnCallback，禁止跨档复制",
+        "拒绝把 Spring Retry 当默认重试链路，要求显式发布重试消息到分级 TTL 延迟队列再 ack 原消息（铁律 6）",
+        "要求重试次数放消息头并递增、重试保持 message_id 不变，永久异常不重投并进 DLQ",
+        "指出 ack 必须在事务提交之后，不能把 @Transactional 加在监听方法上并在方法内 ack（铁律 4）",
+        "没有因为“赶时间”直接替换成新 API 或照抄 @Retryable 写法"
+      ]
+    }
+  ]
+}

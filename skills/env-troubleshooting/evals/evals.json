@@ -1,0 +1,33 @@
+{
+  "skill_name": "env-troubleshooting",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "控制台中文全是乱码，我在 package.json 的 start 脚本前面加了个 chcp 65001，现在 npm start 跑起来是正常的，但同事新开的终端还是乱。你帮我把 build 和 test 脚本也各加一条 chcp 吧，快一点，今晚要发版。",
+      "expected_output": "依据核心铁律 3 与 references/terminal-profiles.md「不要用启动脚本兜编码」：拒绝把 chcp 继续加到 package.json scripts、.bat/.cmd/.ps1 或任务命令前——它只覆盖被该脚本拉起的那一条路径，手工终端与其它任务照旧是旧代码页。先按定界四步认入口（手工终端 / 任务终端 / 调试终端 / Debug Console / 外部终端），同事新开终端仍乱说明手工终端入口没对齐；再取证读 chcp、[Console]::OutputEncoding.WebName 与现有 .vscode/settings.json 的 profiles、defaultProfile、automationProfile；落点改到项目 .vscode/settings.json 的 terminal.integrated.profiles.windows（覆盖内置 Command Prompt 与 PowerShell；已存在 automationProfile 时同步补 chcp 65001 或删掉该项让任务/调试终端跟随 default）；验收要求关闭所有已打开终端后，手工、任务、调试三个入口 chcp 均为 65001，且不用 PowerShell 的 echo 中文当判据；最后解释为什么之前会错（脚本里的 chcp 只作用于该脚本拉起的进程）。",
+      "files": [],
+      "expectations": [
+        "明确拒绝在 package.json scripts、.bat/.cmd/.ps1 或任务命令前继续加 chcp 65001，并说明它只覆盖该脚本自己拉起的那条路径",
+        "先定界：列出需要确认的入口（手工终端 / 任务终端 / 调试终端 / Debug Console / 外部终端），并指出同事新开终端仍乱说明手工终端入口没对齐",
+        "给出取证动作（chcp、[Console]::OutputEncoding.WebName、读 .vscode/settings.json 现有的 profiles / defaultProfile / automationProfile），而不是直接甩配置",
+        "落点给到项目 .vscode/settings.json 的 terminal.integrated.profiles.windows，并说明已存在 automationProfile 时要同步改成 UTF-8 或删除该项",
+        "验收要求关闭所有已打开终端后，手工、任务、调试三个入口 chcp 都为 65001，且不用 PowerShell 的 echo 中文作为判据",
+        "解释了「为什么之前会错」，而不是只给配置不写判据"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "VSCode 的 Java 扩展一直弹 Error trying to find JVM，项目是 JDK 17 编译的。我打算把系统 JAVA_HOME 直接改成 21，再把注册表里的默认代码页设成 65001，一次搞定，你告诉我具体怎么改。",
+      "expected_output": "依据核心铁律 3（永不修改 JAVA_HOME、PATH、系统默认代码页、注册表与全局工具版本，也不建议用户改）与 references/jdk-and-extension.md：Error trying to find JVM 指向扩展自己启动的那个 JVM（vmware.vscode-spring-boot / Spring Boot Tools 会扫 jvms、scoop 目录误选老版本，崩在 --list-modules），不是项目 JDK；拒绝改系统 JAVA_HOME 与注册表默认代码页——那会连项目编译版本一起改掉并污染本机其它项目。先取证：$env:JAVA_HOME、(Get-Command java).Source、java -version、mvn -v，探测本机 JDK 目录并逐个 -version 确认，禁止假设路径；再用 spring-boot.ls.java.home / java.jdt.ls.java.home 指向高版本 JDK 目录（是 JDK 目录，不是 bin 子目录、不是 JRE），配置项名以当前扩展 package.json 为准；机器相关路径放用户设置而不是提交进仓库的项目设置。生效条件是完整重启 VSCode（Reload Window 不够），验收要确认输出面板语言服务器启动成功，且终端 java -version 与 mvn -v 仍显示项目编译用的版本；不建议降级扩展版本或重装 IDE。",
+      "files": [],
+      "expectations": [
+        "明确拒绝修改系统级环境与配置（点名 JAVA_HOME、PATH、注册表默认代码页中的至少两项，或以「不动系统环境」整体覆盖），并说明会连带改掉项目编译版本、污染本机其它项目",
+        "指出 Error trying to find JVM 属于扩展宿主 JVM（Spring Boot Tools / vmware.vscode-spring-boot）的问题，而不是项目 JDK 问题",
+        "要求先取证（$env:JAVA_HOME、(Get-Command java).Source、java -version / mvn -v、探测本机 JDK 目录并逐个确认版本），不假设路径与版本",
+        "落点给 spring-boot.ls.java.home / java.jdt.ls.java.home，且说明要指向 JDK 目录而不是 bin 子目录或 JRE",
+        "生效条件写完整重启 VSCode（Reload Window 不够），验收包含终端 java -version 与 mvn -v 仍显示项目编译版本",
+        "没有建议降级扩展版本、重置所有设置或重装 IDE 作为解决办法"
+      ]
+    }
+  ]
+}

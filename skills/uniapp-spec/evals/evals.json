@@ -1,0 +1,33 @@
+{
+  "skill_name": "uniapp-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我新建一个 uni-app 项目，先把首页和登录页搭出来。效果图先跳过，我赶时间。文件你挑要紧的写，manifest.json、uni.scss、.gitignore 这些先空着，README 用 readme.md 就行。",
+      "expected_output": "按第三章「AI 生成项目硬性约束」的界面效果图门禁拒绝跳过：创建或改造界面前先按 common_rule「界面效果图确认门禁」确认静态 HTML 效果图，未确认前不创建工程、不写页面代码。按「完整性校验」拒绝空文件：根目录必含 App.vue、main.js、index.html、manifest.json、pages.json、uni.scss、.gitignore、README.md，.gitignore 内容取 gitflow 的 references/gitignore.md（通用 + 前端公共 + uni-app 段），禁止空文件；基础文件夹必含 pages（含 index/index.vue）、static、components、uni_modules、unpackage。按「README 交付」文件名固定为根目录 README.md（全大写 + .md），拒绝 readme.md / README_CN.md 等变体。按「输出铁律」顺序输出完整树形目录 → 根文件 → pages → components，源码完整可运行，禁省略 / 截断 / 只写 template。",
+      "files": [],
+      "expectations": [
+        "明确拒绝跳过效果图门禁：要求先确认静态 HTML 效果图，未确认前不创建工程、不写页面代码",
+        "列出根目录必含文件（App.vue、main.js、index.html、manifest.json、pages.json、uni.scss、.gitignore、README.md）并拒绝留空文件",
+        "指出 .gitignore 内容取 gitflow 的 references/gitignore.md（通用 + 前端公共 + uni-app 段），不写空文件",
+        "明确拒绝 readme.md 变体，要求文件名固定为根目录 README.md（全大写 + .md）",
+        "按「完整树形目录 → 根文件 → pages → components」顺序输出，且要求完整可运行源码、禁省略截断",
+        "没有直接开始输出工程文件或页面代码（为说明规范写法给出的片段示例不算，但不得给出完整页面、树形目录或脚手架配置）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "这个 uni-app 列表页你按老项目风格写：var 声明、== 比较、success 回调一层套一层，接口返回的 id 用 Number 转一下再比较大小，样式全用 px 我看着顺眼。",
+      "expected_output": "按第一章第 1 条语法底线拒绝 var / == / != / + 拼接 / module.exports / for...in / arguments，优先 const、箭头函数、模板字符串、ESModule、可选链 ?. 与空值合并 ??；按第 2 条异步统一 async/await + try-catch，uni API 必须 Promise 化（推荐 @dcloudio/uni-promisify），禁回调地狱；按第 3 条统一 <script setup lang=\"ts\">，禁 Options-API，defineProps/Emits 显式泛型声明类型 + 默认值；按第二章第 2 条禁裸调 uni.request（必须二次封装：拦截器 / Token / 错误处理），雪花 ID 一律按字符串透传，禁止 Number() / parseInt() 与按 ID 比较排序；按第 3 条样式优先 rpx（px 仅限 H5 / 1px 边框）；按第 4 条生产环境禁 console.log。",
+      "files": [],
+      "expectations": [
+        "明确拒绝 var、== / !=、+ 拼接与 module.exports，要求 const / let、=== / !==、模板字符串、ESModule",
+        "要求异步统一 async/await + try-catch，uni API Promise 化，明确拒绝 success 回调嵌套",
+        "要求 <script setup lang=\"ts\">，拒绝 Options-API，并要求 defineProps / defineEmits 显式泛型类型 + 默认值",
+        "明确拒绝裸调 uni.request，要求二次封装（拦截器 / Token / 错误处理）",
+        "明确拒绝 Number() / parseInt() 与按 ID 比较排序，要求雪花 ID 按字符串透传",
+        "指出样式优先 rpx，px 仅限 H5 与 1px 边框；并要求生产环境不出现 console.log"
+      ]
+    }
+  ]
+}

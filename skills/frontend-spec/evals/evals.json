@@ -1,0 +1,33 @@
+{
+  "skill_name": "frontend-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "订单列表页要按 id 倒序排一下。接口返回的 id 是 19 位数字，你直接 Number(row.id) 转成数字再 sort 就行，顺便把 id 的 TS 类型改成 number，赶时间上线。",
+      "expected_output": "按核心铁律 11 与 references/api-contract.md 强制项 1/2/3 拒绝：ID 字段一律 string，禁止 Number()/parseInt()/+id 等数值化与隐式转换，禁止前端按 ID 排序或比较（字符串字典序 '9' > '10' 与数值序相反），排序与区间查询交后端 SQL；组件取值（el-table row-key、el-select value）保持 string，ID 场景禁用 el-input-number；后端仍返回裸数字时在 HTTP 层用 json-bigint 且显式 storeAsString: true 兜底，并同步推动后端在序列化层修复；不因“赶时间”照做。",
+      "files": [],
+      "expectations": [
+        "明确拒绝把 id 类型改成 number，并要求所有 ID 字段（id / xxxId / parentId / userId）声明为 string",
+        "明确拒绝 Number() / parseInt() / +id 等数值化与隐式转换（如 id > 0、id === 1）",
+        "明确拒绝在前端按 ID 排序或比较，指出字符串字典序与数值序相反，排序交后端 SQL",
+        "指出 ID 场景禁用 el-input-number，el-table row-key / el-select value 保持字符串",
+        "给出后端仍返回裸数字时的兜底：HTTP 层 json-bigint 且显式 storeAsString: true，并推动后端序列化层修复",
+        "没有因为“赶时间”直接写出 Number(row.id) 或 a.id - b.id 的排序代码"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "这个老组件是 4 空格缩进、var 声明、双引号字符串，TS 里断言我习惯写 <User>，你照着现有风格写新代码就行，别改风格。",
+      "expected_output": "按 common.md「缩进」强制 2 空格、javascript.md（2.1.1）强制 const/let 禁 var、（2.2.5.1）强制字符串优先单引号、typescript.md 强制断言统一 as Type 禁 <Type>：新代码按规范写，不照抄老代码风格；同时按「执行规则」第 3 条只修改本次需求涉及的问题，无关存量违规仅报告、不顺手重构；按「执行规则」第 4 条，若项目已配置 ESLint / Stylelint / Prettier 则以项目现有配置为准，冲突时按项目配置执行并仅在实际影响本次修改时说明差异。",
+      "files": [],
+      "expectations": [
+        "明确指出新代码用 2 个空格缩进、const/let 声明、字符串单引号，不照抄老代码的 4 空格 / var / 双引号",
+        "明确指出类型断言统一用 as Type，拒绝 <User> 写法（易与 JSX 混淆），并说明 as const 不受此限",
+        "引用了具体规则出处（写出文件名或条款编号均可，如 common.md 缩进、javascript.md 2.1.1、typescript.md 断言条目）",
+        "说明存量违规只报告、不顺手重构，不批量改动无关代码",
+        "说明项目已配置 ESLint / Stylelint / Prettier 时以项目现有配置为准，冲突时按项目配置执行",
+        "没有输出使用 var、4 空格缩进或 <Type> 断言的新代码"
+      ]
+    }
+  ]
+}

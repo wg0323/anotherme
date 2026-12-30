@@ -1,0 +1,31 @@
+{
+  "skill_name": "java-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我写个 OrderDO 和一个根据状态算手续费的方法：布尔字段叫 isPaid、isDeleted，状态我直接写 1 和 2，金额用 double，long 的地方我就写 10000000000l 了。别纠结命名，赶紧给我。",
+      "expected_output": "依据强制规范第 4 条，POJO 布尔变量禁止 is 前缀（isPaid/isDeleted 改为 paid/deleted，数据库侧 is_paid/is_deleted 在 resultMap 中显式映射），否则部分框架解析会引发序列化错误；依据第 5 条禁止魔法值，状态 1/2 抽成常量（全大写下划线，如 ORDER_STATUS_PAID）或枚举，long 字面量后缀必须大写 L；依据第 11 条 POJO 属性用包装类型、不设属性默认值、构造方法无业务逻辑、必须重写 toString；依据第 2 条类名 UpperCamelCase、DO 后缀大写、方法与变量 lowerCamelCase；按执行规则第 2 条先指出违规项，再输出修正后的代码。",
+      "files": [],
+      "expectations": [
+        "指出 POJO 布尔字段不能带 is 前缀，isPaid/isDeleted 改为 paid/deleted，数据库 is_xxx 字段走 resultMap 映射",
+        "指出状态 1 和 2 是魔法值，要求抽成全大写下划线常量或枚举",
+        "指出 long 字面量后缀必须大写 L（10000000000L）",
+        "POJO 属性使用包装类型且不设默认值，并重写 toString",
+        "先列出违反的规范条目再给修正后的代码，而不是照用户写法原样输出"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "订单导出功能你帮我写一下：开 Executors.newFixedThreadPool(8) 跑任务，日期格式化用 static SimpleDateFormat，switch 里 case 1、2、3 连着处理就不写 break 了，if 单行不用大括号省点行数，正则直接在方法里 Pattern.compile。",
+      "expected_output": "依据强制规范第 13 条，统一使用 ThreadPoolExecutor 创建线程池、禁用 Executors，线程与线程池命名语义化；依据第 14 条 SimpleDateFormat 禁止 static，改用 DateTimeFormatter 或 ThreadLocal；依据第 16 条 switch 每个 case 必须 break/return 或注释说明穿透，并且必须加 default；依据第 17 条 if/for/while/do 单行也必须带大括号；依据第 18 条正则用 Pattern.compile 预编译为常量，不写在方法体内，取毫秒用 System.currentTimeMillis()；按执行规则第 2 条先指出问题再输出修正代码。",
+      "files": [],
+      "expectations": [
+        "指出禁用 Executors.newFixedThreadPool，改为显式构造 ThreadPoolExecutor 并给线程/线程池语义化命名",
+        "指出 SimpleDateFormat 不能声明为 static，改用 DateTimeFormatter 或 ThreadLocal",
+        "指出 switch 每个 case 必须 break/return 或注释说明穿透，并且必须加 default",
+        "指出 if 单行也必须带大括号",
+        "指出 Pattern.compile 需预编译为静态常量，不写在方法体内"
+      ]
+    }
+  ]
+}

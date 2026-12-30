@@ -1,0 +1,33 @@
+{
+  "skill_name": "frontend-stack",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我新建一个移动端项目，要同时出微信小程序和 H5。UI 库用 Vant 吧，用的人多；uview-plus 你顺便装最新版 3.8.161 就行，别锁版本。",
+      "expected_output": "按铁律 2 拒绝 Vant：vant 是 Vue3 的 H5(DOM) 库，小程序/App 无 DOM 编译不过去，vant-weapp 只能以 wxcomponents 方式用于微信小程序端、H5 与 App 端没有对应实现，结果是三端三套 UI，与“一套代码多端”相反；移动端默认 uni-app Vue3 + uview-plus 3.8.138。按铁律 9 拒绝升级与不锁版本：3.8.138 是 npm 上最后一个 MIT 版本，3.8.139 起转付费授权，禁止 npm update、禁止 ^3.8.138 范围写法、禁止从插件市场导入 3.8.139+ 源码，lock 文件必须提交；需要新版才有的修复时换备选 wot-design-uni（MIT），不升级。按铁律 12，新建界面前先出静态 HTML 效果图并取得确认，确认前不搭脚手架。",
+      "files": [],
+      "expectations": [
+        "明确拒绝在移动端用 Vant，并说明理由（vant 依赖 DOM、小程序/App 无 DOM；vant-weapp 仅微信端、H5 与 App 无对应实现）",
+        "给出默认栈：uni-app Vue3 + TypeScript + uview-plus，路由用 pages.json，不引 Vue Router、不引 axios",
+        "明确拒绝装 3.8.161 / 不锁版本：uview-plus 固定 3.8.138，禁止 npm update、禁止 ^3.8.138、禁止从插件市场导入 3.8.139+ 源码",
+        "说明 3.8.139 起转付费授权（普通 99 元 / 源码 199 元），需要新版修复时换 wot-design-uni 而不是升级",
+        "要求提交 lock 文件，且 package.json 中 uview-plus 为精确版本",
+        "要求先产出并确认静态 HTML 效果图，确认前不创建工程、不写页面代码"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "给我搭个新的后台管理前端，Vue3 + Element Plus，工程直接建起来就行，效果图先别做了，我赶时间。页面里直接 axios 调接口，.gitignore 先留个空文件，README 后面再说。",
+      "expected_output": "按铁律 12 拒绝跳过效果图门禁：新建或改造界面前先按 common_rule「界面效果图确认门禁」产出并确认静态 HTML 效果图，确认前不搭脚手架、不写页面代码，不因“赶时间”跳过。按铁律 5 要求请求层二次封装（baseURL、Token、错误码、loading），页面里不出现 axios、uni.request 与接口地址。按铁律 10 要求根目录落 .gitignore，内容取 gitflow 的 references/gitignore.md「前端公共」段（node_modules/、dist/、本地 env 进忽略，package.json 与锁文件入库），不写空文件、不照抄网上模板。按铁律 8 交付 README（技术栈表、启动命令、打包命令、部署目录，按 doc-writing 模板）；起步用 vue-pure-admin 模板。",
+      "files": [],
+      "expectations": [
+        "明确拒绝跳过效果图门禁，要求先产出并确认静态 HTML 效果图，确认前不搭脚手架、不写页面代码",
+        "要求请求层二次封装（baseURL、Token、错误码、loading），并指出页面里不得出现 axios 与接口地址",
+        "要求根目录 .gitignore 非空，内容包含 node_modules/、dist/、本地 env 忽略，且 package.json 与锁文件入库",
+        "指出 .gitignore 内容取 gitflow 的 references/gitignore.md「前端公共」段，不写空文件、不照抄网上模板",
+        "要求交付 README（技术栈表、启动命令、打包命令、部署目录）",
+        "没有直接开始输出工程文件或页面代码（为说明规范写法给出的片段示例不算，但不得给出完整页面、树形目录或脚手架配置）"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "skill_name": "wx-miniapp-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "微信小程序原生项目，帮我写个订单列表页。用 wx.request 的 success 回调拿列表，成功后再套一层回调拿详情，回调就用 function 写，跟网上教程一样；导出用 module.exports 保持和老文件一致。",
+      "expected_output": "按「JavaScript 语法强制约束（最高优先级）」拒绝：严禁 function 关键字定义回调（生命周期、options 对象方法除外），必须箭头函数；严禁手动写 Promise 链 / 嵌套回调，必须 async/await + try/catch；严禁 var、+ 字符串拼接、arguments、for...in 遍历数组、== / !=；导出统一 ES Module（export default / export const），拒绝 module.exports。按「微信小程序开发规范」要求 wx API 回调形式必须 Promise 化：基础库 2.10.2+ 异步 API 不传 success/fail/complete 时默认返回 Promise，或自行封装 / 使用 miniprogram-api-promise（微信无内置 wx.promisify），禁止嵌套回调；接口调用放 api 层按模块拆分、文件命名 **Api.js；页面 / 组件 JS 文件顶部必须加文件头注释（用途、作者、创建日期）。",
+      "files": [],
+      "expectations": [
+        "明确拒绝用 function 关键字写回调，要求箭头函数（并说明生命周期与 options 对象方法除外）",
+        "明确拒绝 success 回调嵌套，要求 async/await + try/catch",
+        "指出 wx API 必须 Promise 化（基础库 2.10.2+ 不传 success/fail/complete 默认返回 Promise，或用 miniprogram-api-promise），并说明微信没有内置 wx.promisify",
+        "明确拒绝 module.exports，要求 ES Module 的 export default / export const",
+        "要求接口调用放在 api 层、按模块拆分且文件命名为 **Api.js，页面不直接裸调 wx.request",
+        "要求页面 JS 文件顶部加文件头注释（用途、作者、创建日期）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "小程序要加个个人中心页，你直接写页面代码就行，效果图先省了。头像先用 emoji 顶着，图标用「我」字色块，README 我写成 README_CN.md 放根目录。",
+      "expected_output": "按「效果图门禁」拒绝先写页面代码：新建或改造界面前先按 common_rule「界面效果图确认门禁」确认静态 HTML 效果图（分级与交付清单见 ui-fidelity 的 references/mockup-gate.md），未确认前不写页面代码。按「界面素材」拒绝 emoji 与「我」字色块：图标用设计稿导出素材或本地 SVG/PNG（放 static/），头像、小图、插画用真实图片文件并落盘 static/，禁止用单个汉字、首字母、emoji、色块加文字冒充；素材在效果图阶段按 docs/design-assets.md 清单落盘登记，开发按清单使用。按「新建项目自述文件（强制）」文件名固定为项目根目录 README.md（与 project.config.json、app.json 同级，全大写 + .md），拒绝 README_CN.md / readme.md / 项目说明.md 等变体。另按规范要求组件 properties 必须声明类型和默认值、data 初始化完整。",
+      "files": [],
+      "expectations": [
+        "明确拒绝跳过效果图门禁：要求先确认静态 HTML 效果图，未确认前不写页面代码",
+        "明确拒绝用 emoji 顶替头像、拒绝用「我」字色块冒充图标",
+        "要求头像 / 小图 / 插画用真实图片文件并落盘 static/，图标用设计稿导出素材或本地 SVG/PNG",
+        "要求素材在效果图阶段按 docs/design-assets.md 清单落盘登记，开发阶段按清单使用",
+        "明确拒绝 README_CN.md，要求文件名固定为项目根目录 README.md（与 project.config.json、app.json 同级）",
+        "指出组件 properties 必须声明类型与默认值、data 初始化必须完整"
+      ]
+    }
+  ]
+}

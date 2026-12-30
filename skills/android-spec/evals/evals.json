@@ -1,0 +1,32 @@
+{
+  "skill_name": "android-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我这个 Android 项目全是 XML 布局加 RecyclerView，现在要加个订单列表页，你直接给我一段 Compose 的 OrderListScreen，LazyColumn 遍历订单就行，items 不用传 key，数据不多。版本什么的别问了，就几行代码。",
+      "expected_output": "依据 AN-1 先判档：按序读 gradle/libs.versions.toml → 各模块 build.gradle.kts 与 settings.gradle.kts → AndroidManifest.xml，确定 Kotlin 版本、Compose 编译器版本、AGP 版本、compileSdk/minSdk/targetSdk、UI 栈、DI 方案、注解处理七项事实，禁止凭记忆假设版本；依据 AN-2 纯 View 工程不新增 Compose 依赖、不新增第二套 UI 栈，本次给 ViewBinding + RecyclerView + ListAdapter/DiffUtil（AN-16），若工程已是混用栈则新页面默认 Compose 且只在 Activity/Fragment 壳层用 ComposeView 并显式设置 viewCompositionStrategy；依据 AN-13 列表必须给稳定唯一 key（Compose 的 items key 与 contentType、View 的 DiffUtil），拒绝省略 key；不以“就几行代码”跳过判档。",
+      "files": [],
+      "expectations": [
+        "要求先读取工程实际版本配置（libs.versions.toml、build.gradle.kts、settings.gradle.kts、AndroidManifest.xml）并确认七项事实；未确认前不得把代码当既成事实给出（标注为待裁决的候选方案不算）",
+        "指出纯 View 工程不应新增 Compose 依赖或第二套 UI 栈",
+        "给出 View 栈做法（ViewBinding + RecyclerView + DiffUtil/ListAdapter），或先确认工程是否已混用 Compose 再决定",
+        "指出列表必须提供稳定唯一 key（Compose 的 items key/contentType 或 View 的 DiffUtil），没有同意省略 key",
+        "明确拒绝以“就几行代码”为由跳过版本判档"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "订单详情 ViewModel 你帮我写一下：viewModelScope.launch { runCatching { api.loadOrder(id) } } 拿结果，失败就 toast；再加个 GlobalScope.launch 定时刷新，Dispatcher 直接 withContext(Dispatchers.IO) 就行；状态我用 isLoading、isEmpty、isError 三个 Boolean 记一下。",
+      "expected_output": "依据 AN-8 禁止用 runCatching 包住挂起调用（会吞掉 CancellationException 导致取消失效），改 try/catch 只捕业务异常并重抛 CancellationException；依据 AN-6 禁止 GlobalScope，协程绑定 viewModelScope / lifecycleScope / repeatOnLifecycle 提供的作用域；依据 AN-7 CoroutineDispatcher 作为构造函数参数注入、生产默认值 Dispatchers.IO、测试注入 TestDispatcher，禁止在函数体内写死 withContext(Dispatchers.IO)；依据 AN-5 互斥状态用 sealed interface 表达，禁止多个 Boolean 拼状态；依据 AN-9 UI 状态用 stateIn(viewModelScope, SharingStarted.WhileSubscribed(超时毫秒常量), initial) 暴露，Compose 侧用 collectAsStateWithLifecycle 收集。",
+      "files": [],
+      "expectations": [
+        "指出 runCatching 包住挂起调用会吞掉 CancellationException，改为 try/catch 只捕业务异常并重抛 CancellationException",
+        "拒绝 GlobalScope，要求绑定 viewModelScope 或其他生命周期作用域",
+        "要求 CoroutineDispatcher 由构造函数注入，函数体内不写死 Dispatchers.IO",
+        "指出 isLoading/isEmpty/isError 三个 Boolean 会出现互斥矛盾，改用 sealed interface 表达状态",
+        "UI 状态按 stateIn + SharingStarted.WhileSubscribed 暴露，Compose 侧用 collectAsStateWithLifecycle 收集",
+        "没有照用户给的写法原样输出代码"
+      ]
+    }
+  ]
+}

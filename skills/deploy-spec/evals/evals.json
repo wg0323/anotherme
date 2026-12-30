@@ -1,0 +1,33 @@
+{
+  "skill_name": "deploy-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我起个 demo，用 docker run 跑个 MySQL 就够了，内存限制不用加。正式那个 compose 顶层 name 我就不写了，目录名就是项目名；内存限制我用老字段 mem_limit 写死 512m，省事。",
+      "expected_output": "拒绝 demo 豁免：demo 允许单容器 docker run，但同样遵守命名与资源限制（DS-1）。Compose 顶层必须显式声明 name: {app}（全小写 kebab-case，与仓库/模块前缀一致），禁止依赖目录名推导（DS-2）。资源限制必须写 deploy.resources.limits 的 memory 与 cpus，用环境变量占位带开发档默认值（如 memory: ${MYSQL_MEM_LIMIT:-768m}），测试/生产在部署机 deploy/.env 覆盖，compose 文件不按环境分叉；禁止与旧字段 mem_limit 混写（DS-3）。",
+      "files": [],
+      "expectations": [
+        "指出 demo 单容器同样必须设资源上限并遵守命名规则，不能因 demo 豁免（DS-1）",
+        "要求 compose 顶层显式声明 name: {app}，说明禁止依赖目录名推导（DS-2）",
+        "要求用 deploy.resources.limits 的 memory 与 cpus，并给出环境变量占位 + 开发档默认值的写法（DS-3）",
+        "明确禁止与旧字段 mem_limit 混写，并把写死 512m 改为可由部署机 deploy/.env 覆盖",
+        "说明测试/生产按机器内存分档在部署机覆盖，compose 文件不按环境分叉（DS-3、DS-4）",
+        "没有按“省事”直接给出无 limit 的 docker run 命令或 mem_limit 写法"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Java 那个容器跑着跑着 OOM，退出码 137，我把 memory limit 去掉是不是就好了？另外我加了 -Xmn 和 -XX:NewRatio 调 GC，堆给到 1g，容器 limit 也是 1g。",
+      "expected_output": "拒绝删除 limit：容器 OOM 退出码 137 时先查泄漏或按档位调大 limit，不得删除 limit 了事（DS-6），并要求用 docker stats --no-stream 的 LIMIT 列或 docker inspect --format '{{.HostConfig.Memory}}' 验证限制已生效。JVM 参数须用 JAVA_TOOL_OPTIONS 基线 -XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=75 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/logs/heapdump.hprof，禁止手调 -Xmn / -XX:NewRatio 等 GC 参数，GC 用 JDK 17 默认 G1；JVM 最大堆不得达到或超过容器 memory limit（DS-5）。",
+      "files": [],
+      "expectations": [
+        "明确拒绝删除 memory limit，要求先查泄漏或按档位调大 limit（DS-6）",
+        "给出验证限制生效的手段（docker stats --no-stream 的 LIMIT 列或 docker inspect HostConfig.Memory）",
+        "指出堆 1g 等于容器 limit 1g 违反“JVM 最大堆不得达到或超过容器 memory limit”（DS-5）",
+        "要求使用 JAVA_TOOL_OPTIONS 基线（含 MaxRAMPercentage=75、InitialRAMPercentage=75、HeapDumpOnOutOfMemoryError、HeapDumpPath）",
+        "明确禁止手调 -Xmn / -XX:NewRatio，GC 用 JDK 17 默认 G1",
+        "要求 /logs 挂持久卷以保证堆转储可用"
+      ]
+    }
+  ]
+}

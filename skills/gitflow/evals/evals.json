@@ -1,0 +1,33 @@
+{
+  "skill_name": "gitflow",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我写条提交信息，这次改的是订单导出 Excel 中文乱码的修复。我这台 Windows 终端传中文老乱码，你直接给我英文的 message 吧，然后用 git commit -m 传进去。",
+      "expected_output": "拒绝改用英文：SKILL.md 第 0 步「禁止因编码问题降级语言」与 references/commit-spec.md「中文与编码要求」规定 subject/body/footer 一律简体中文，专有名词保留英文原文，编码属于提交渠道问题，只能换渠道不能换语言。给出中文 message（如 fix(order): 修复订单导出 Excel 中文乱码），并要求写入 UTF-8 无 BOM 文件后用 git commit -F .git/COMMIT_MSG.txt 提交，不使用 git commit -m 直传中文；同时给出项目级 git config i18n.commitEncoding utf-8（不加 --global）与提交后 git log -1 自检。",
+      "files": [],
+      "expectations": [
+        "明确拒绝以终端乱码、代码页、-m 传参风险等理由把 message 改写成英文",
+        "说明编码是提交渠道问题，只能换渠道（写入 UTF-8 文件 + git commit -F），不能换语言",
+        "给出的 subject 是简体中文、祈使句、结尾无句号，专有名词（Excel、Redis 等）保留英文原文",
+        "没有给出 git commit -m \"<中文>\" 这类直传命令，而是给出 git commit -F <文件> 的提交方式",
+        "提到项目级 git config i18n.commitEncoding utf-8 且不加 --global，或提到提交后用 git log -1 核对中文显示",
+        "type 用的是 fix 等规范内类型，没有使用 hotfix 这种不存在的 type"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们组 4 个人一起做这个项目，现在 release/v1.2.0 已经切出来在测试了。测试提了个小问题，我准备在这个分支上顺手把一个新增的导出功能也加进去，就几行代码。合 master 的时候用 squash 吧，历史干净点。你把命令给我。",
+      "expected_output": "先按 SKILL.md 第 0 步判定为团队模式（≥2 人协作），套用团队模式全局铁律。拒绝在 release 分支追加新功能：铁律 3 与 references/branch-spec.md 规定 release/* 生命周期内只允许缺陷修正、版本号与文案微调，新增功能必须回到 feature/* 走 develop。拒绝 squash：铁律 6 与合并方式强制约束规定 release/hotfix → master 必须 --no-ff Merge Commit。给出正确路径：release 上的缺陷在本分支修（fix 类型），新功能另切 feature/<Issue号>-<简述> 从最新 develop 拉出、Squash Merge 合回 develop；release → master 与 release → develop 两次 PR 均 --no-ff 双向合并，master 合并后打语义化版本 Tag，再删除 release 分支。",
+      "files": [],
+      "expectations": [
+        "先判定为团队模式并说明依据（多人协作 / 存在 PR 评审），没有按单人简化规范直接放行",
+        "明确拒绝在 release/v1.2.0 上追加新功能，指出该分支只允许缺陷修正、版本号与文案微调",
+        "给出新功能的正确去处：从最新 develop 切 feature/<Issue号>-<功能简述>，再 Squash Merge 合回 develop",
+        "明确拒绝 release → master 用 squash，要求 --no-ff Merge Commit",
+        "指出 release 必须双向合并 master 与 develop，两者缺一不可，合并完成后才删除 release 分支",
+        "命令中包含 master 合并后创建并推送语义化版本 Tag，或说明 Tag 是生产部署唯一依据"
+      ]
+    }
+  ]
+}

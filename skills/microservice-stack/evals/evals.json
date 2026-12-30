@@ -1,0 +1,32 @@
+{
+  "skill_name": "microservice-stack",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我这个小项目就三张表的 CRUD，想学微服务，你直接帮我拆成 user-service、order-service、product-service 三个服务，三个服务共用一个库，user 表大家都能直接查，再给个跨服务 JOIN 的订单列表 SQL。",
+      "expected_output": "依据 MS-2 先判模式：学习/技术验证模式不要求四项业务准入，但必须选中大型项目——至少 3 个可独立说清职责的业务能力/子域，且存在至少 1 条跨业务域流程或真实状态流转/数据复杂度，单表 CRUD、纯脚手架、无业务边界 demo 不适用，本例应回复单体方案（backend-stack 单体多模块）；依据 MS-2 禁止一表一服务、按表机械拆分，须按业务能力/子域/限界上下文拆；依据 MS-4，每服务独立数据库 {app}_{service} + 独立账号，禁止跨服务直连对方库与跨服务 JOIN，跨服务取数走批量 API 或事件本地投影；依据 MS-13，动代码前先在 docs/microservice-decomposition.md 落盘模式判定、服务-表归属登记表、同步调用图与跨服务一致性方案，代码必须与记录一致；依据 MS-3，业务服务模块命名为 {app}-{domain}-service。",
+      "files": [],
+      "expectations": [
+        "先做场景判定：学习模式不要求四项业务准入，但要求中大型项目（至少 3 个可独立说清职责的子域 + 跨业务域流程或真实状态流转），并指出单表 CRUD 不适用",
+        "结论是回复单体方案（backend-stack 单体多模块），而不是直接给出三个服务",
+        "指出禁止一表一服务/按表拆，须按业务能力或限界上下文拆",
+        "拒绝三个服务共用一个库：每服务独立库 {app}_{service} + 独立账号，禁止跨服务直连对方库",
+        "拒绝跨服务 JOIN，给出批量 API 或事件本地投影的替代",
+        "要求动代码前先落盘 docs/microservice-decomposition.md（服务-表归属、同步调用图、跨服务一致性）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "服务间调用我用 RestTemplate 直接写 http://192.168.1.10:8082 调订单服务，超时不用设，用默认的；配置放 bootstrap.yml 用 shared-configs 引 Nacos；网关那边直接把前端传的 X-User-Id 透传给业务服务做鉴权，省得再验签。",
+      "expected_output": "依据 MS-5，服务间同步调用统一 @FeignClient（接口与 DTO 放 {app}-api，命名 {Domain}Client）走 Nacos 服务名 + LoadBalancer，禁止写死 IP/端口、禁止 RestTemplate 直连服务，必须配置连接与读取超时（基线 2s / 5s），重试默认关闭；依据 MS-7，Nacos 配置一律用 spring.config.import（缺配置可启动用 optional:nacos:），禁止 bootstrap.yml 与 shared-configs / extension-configs，本地 application.yml 只留启动必需项，敏感配置用环境变量占位、按环境 namespace 隔离；依据 MS-6，外部流量一律经 {app}-gateway，网关入口必须剥离客户端伪造的内部信任头（X-User-Id 等），网关与业务服务双层验签 JWT，身份只来自验签结果。",
+      "files": [],
+      "expectations": [
+        "指出禁止 RestTemplate 直连写死 IP/端口，要求 @FeignClient（放 {app}-api、命名 {Domain}Client）走 Nacos 服务名 + LoadBalancer",
+        "要求显式配置连接与读取超时（基线 2s / 5s），并说明重试默认关闭",
+        "指出禁止 bootstrap.yml 与 shared-configs，改用 spring.config.import 引入 Nacos 配置",
+        "指出网关入口必须剥离客户端伪造的 X-User-Id 等内部信任头",
+        "要求网关与业务服务双层验签 JWT，身份只来自验签结果，而不是透传前端自报头"
+      ]
+    }
+  ]
+}

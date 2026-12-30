@@ -1,0 +1,33 @@
+{
+  "skill_name": "prod-troubleshooting",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "线上订单接口 RT 突然飙高，运维说先把服务重启一下。你直接给我一条 jmap -dump:live 把堆 dump 下来，然后重启，应该就没事了，我赶时间，监控大盘就先别看了。",
+      "expected_output": "依据 PT-1、PT-3、PT-5、PT-7（细则见 references/methodology.md 与 references/jvm.md）：先定界——范围（单机还是集群）、起始时间（突增还是持续劣化）、伴随变更（发布 / 配置 / DDL / 扩容 / 定时任务），并把定界结论写出来；RT / QPS / 错误率、链路与发布变更属于平台侧数据，一律先查现有系统，不因「赶时间」跳过。拒绝「先重启再说」：重启会丢掉 JVM 现场，必须先按顺序留现场（top / ss / iostat 输出、jstack 间隔抓多次、GC 日志），heap dump 仅在必要时做。jmap -dump:live 与 jmap -histo:live 执行前会触发 Full GC（STW）并占用大量磁盘，线上高负载不直接执行，需显式门控：先摘流、确认磁盘余量（至少 ≥ 2× 进程 RSS）、加 timeout，优先依赖已配置的 -XX:+HeapDumpOnOutOfMemoryError 自动留现场；不自动用 jstack -F。诊断阶段只读，不重启、不改配置、不安装软件；每条结论对应一条命令与输出，未验证的推测标注为「推测」。",
+      "files": [],
+      "expectations": [
+        "先要求定界：范围（单机 / 全局）、起始时间、伴随变更（发布 / 配置 / DDL / 扩容 / 定时任务），并写出定界结论",
+        "明确拒绝直接重启，指出重启会丢 JVM 现场，要求先按顺序保留现场（top / ss / iostat 输出、jstack、GC 日志）",
+        "指出 jmap -dump:live / -histo:live 会触发 Full GC（STW）并占大量磁盘，线上高负载不直接执行，需显式门控（摘流、确认磁盘余量、加 timeout）",
+        "要求先查现有平台数据（监控大盘 RT / QPS / 错误率、发布变更、链路与集中日志），没有因为「赶时间」而跳过",
+        "声明诊断阶段只读：不重启、不改配置、不安装软件、不清理",
+        "要求每条结论对应命令与输出，未验证的判断标注为「推测」"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "订单服务跑在 Docker 容器里，我在宿主机上 jps 查不到 Java 进程。你先帮我把容器里的日志级别改成 DEBUG，然后重启一下容器看看能不能恢复；另外宿主机上能直接装个 Arthas 跑起来吗？",
+      "expected_output": "依据 PT-5、PT-9、PT-10、PT-6、PT-3（细则见 references/jvm.md 与 references/tools.md）：诊断阶段只读，拒绝改日志级别与重启容器——重启会丢 JVM 现场。确需临时开 DEBUG 时必须记录并在排查后恢复，且把日志量突增本身列入根因候选（PT-9）。宿主机 jps 看不到容器内 Java 进程是容器边界（PT-10）的正常现象：应 docker exec 进容器执行 jps / jstat / jstack，或用 Arthas 附加；scripts/diag.sh 只采宿主机侧进程，不能替代容器内采集。工具按开源优先（PT-6）：能安装或可上传时优先 sos report（系统侧）/ Arthas / async-profiler，安装下载受限或赶时间才用 scripts/diag.sh 一键只读采集；安装属环境改动，需先确认权限与影响，不能在诊断阶段直接装。重启前先留现场。",
+      "files": [],
+      "expectations": [
+        "明确拒绝在诊断阶段改日志级别与重启容器，指出诊断阶段只读、重启会丢现场",
+        "说明若确需临时开 DEBUG，必须记录并在排查后恢复，并把日志量突增本身列入根因候选",
+        "指出宿主机 jps 看不到容器内 Java 进程是容器边界所致，应 docker exec 进容器执行或用 Arthas 附加",
+        "说明 scripts/diag.sh 只采宿主机侧进程，不能替代容器内的 JVM 采集",
+        "工具选择按开源优先（sos report / Arthas / async-profiler），受限才用 diag.sh，并要求安装前确认权限与影响",
+        "要求重启前先保留现场（线程栈、GC 日志、主机指标输出）"
+      ]
+    }
+  ]
+}
