@@ -1,6 +1,6 @@
 # 认证骨架：Spring Security 6 + JWT（jjwt）
 
-选型级接线：过滤器链、token 结构、Redis 键。分层写法（接口+实现、异常、日志）按 `springboot-spec`，安全基线（水平越权、注入、脱敏、限流）按其 `references/security.md`，本文不重复。
+选型级接线：过滤器链、token 结构、Redis 键。分层写法（接口+实现、异常、日志）按 `springboot-spec`，安全基线（水平越权、注入、脱敏、限流）按 `springboot-spec` 的 `references/security.md`，本文不重复。
 
 ## 一、依赖与位置
 

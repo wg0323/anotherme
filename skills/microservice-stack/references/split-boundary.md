@@ -94,7 +94,7 @@
 
 ## 六、跨服务写一致性
 
-- **默认**：本地事务写业务库 + Outbox（本地消息表），投递任务发 RabbitMQ，消费端幂等 —— 通用决定见 `mq-reliability`，Spring AMQP 实现见 `rabbitmq-reliability` 的 `references/outbox-generic.md`。
+- **默认**：本地事务写业务库 + Outbox（本地消息表），投递任务发 RabbitMQ，消费端幂等 —— 通用决定见 `mq-reliability`，Spring AMQP 实现见 `rabbitmq-reliability` 的 `references/outbox.md`。
 - **不默认**：Seata、Saga、TCC —— 属扩展位（触发条件见 `references/versions.md`）；没有设计文档与用户确认不得引入；引入前按 `references/communication.md` 写清事务边界、回滚/补偿语义与一致性方案，并记入 `docs/microservice-decomposition.md`。
 - 判定顺序：① 能否在一个服务里用本地事务完成？能则别拆事务；② 不能则用「本地事务 + 事件 + 消费幂等」最终一致；③ 长流程用 Saga 状态机 + 幂等补偿，资源预留用 TCC/预留表（写清空回滚、悬挂、幂等与 Confirm 触发时机；Confirm 需等支付成功的预留用预留表 + 状态机/事件确认，不用短全局事务冒充）；④ 只有必须跨服务强一致回滚且已立项，才评估 Seata。
 - 跨服务写必须配：幂等键、补投/重试、失败告警与对账任务；不能以"最终一致"为由省略幂等与对账。
