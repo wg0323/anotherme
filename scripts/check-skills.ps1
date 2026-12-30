@@ -6,8 +6,12 @@
     - each skill folder carries SKILL.md
     - frontmatter has name/description, and name equals the folder name
     - clause IDs (**SB-1**) are unique and contiguous per prefix
-    - references/*.md linked from a skill actually exists
+    - clause IDs inside references/*.md are unique per file
+    - a clause prefix declared at line start belongs to exactly one skill
+    - references/*.md linked from SKILL.md or from another reference exists
+    - every references/*.md file is linked from its own SKILL.md
     - a referenced skill name exists under skills\
+    - a token one or two edits away from a known skill name is flagged
     - SKILL.md stays inside the line budget
     - hard-rule lines avoid soft wording
     - README lists every skill and nothing extra
@@ -53,7 +57,7 @@ $LINE_FAIL = 200
 # or a deleted skill surfaces as an error instead of a silent no-op.
 $SKILL_SUFFIX = @('-spec', '-gate', '-execution', '-stack', '-fidelity',
                   '-troubleshooting', '-writing', '-design', '-research',
-                  '-reliability')
+                  '-reliability', '-notes')
 
 $errors   = New-Object 'System.Collections.Generic.List[string]'
 $warnings = New-Object 'System.Collections.Generic.List[string]'
@@ -67,10 +71,101 @@ function Read-Text([string]$p) {
     return $t
 }
 
+function Get-EditDistance([string]$a, [string]$b) {
+    $la = $a.Length
+    $lb = $b.Length
+    if ($la -eq 0) { return $lb }
+    if ($lb -eq 0) { return $la }
+
+    $prev = New-Object 'int[]' ($lb + 1)
+    $cur  = New-Object 'int[]' ($lb + 1)
+    for ($j = 0; $j -le $lb; $j++) { $prev[$j] = $j }
+
+    for ($i = 1; $i -le $la; $i++) {
+        $cur[0] = $i
+        for ($j = 1; $j -le $lb; $j++) {
+            $cost = if ($a[$i - 1] -eq $b[$j - 1]) { 0 } else { 1 }
+            $cur[$j] = [Math]::Min(
+                [Math]::Min($cur[$j - 1] + 1, $prev[$j] + 1),
+                $prev[$j - 1] + $cost)
+        }
+        for ($j = 0; $j -le $lb; $j++) { $prev[$j] = $cur[$j] }
+    }
+    return $prev[$lb]
+}
+
+# Clause IDs: duplicates are always an error; gaps only matter in SKILL.md,
+# because a reference legitimately expands a subset of the skill's clauses.
+function Test-ClauseIds([string]$text, [string]$label, [bool]$checkGaps) {
+    $ids = [regex]::Matches($text, '\*\*([A-Z][A-Z0-9]{1,5})-(\d+)\*\*')
+    $buckets = @{}
+    foreach ($m in $ids) {
+        $p   = $m.Groups[1].Value
+        $num = [int]$m.Groups[2].Value
+        if (-not $buckets.ContainsKey($p)) {
+            $buckets[$p] = New-Object 'System.Collections.Generic.List[int]'
+        }
+        $buckets[$p].Add($num)
+    }
+    foreach ($p in $buckets.Keys) {
+        $nums = @($buckets[$p] | Sort-Object)
+        $dup = @($nums | Group-Object | Where-Object { $_.Count -gt 1 })
+        if ($dup.Count -gt 0) {
+            $list = ($dup | ForEach-Object { "$p-$($_.Name)" }) -join ', '
+            Add-Err "$label duplicate clause ID: $list"
+        }
+        if (-not $checkGaps) { continue }
+        $uniq = @($nums | Sort-Object -Unique)
+        if ($uniq.Count -gt 0) {
+            $gaps = @(Compare-Object -ReferenceObject (1..$uniq[-1]) -DifferenceObject $uniq |
+                      Where-Object { $_.SideIndicator -eq '<=' } |
+                      ForEach-Object { $_.InputObject })
+            if ($gaps.Count -gt 0) {
+                Add-Warn "$label clause IDs not contiguous: missing $p-$($gaps -join ", $p-")"
+            }
+        }
+    }
+}
+
+# A link may point at this skill's own references/ or at another skill's
+# (`doc-writing` refs `references/readme-template.md`). Resolve the owner
+# from the token right before the path; only fall back to "own missing"
+# when no skill name sits there.
+function Test-RefLinks([string]$text, [string]$skillDir, [string]$label) {
+    foreach ($m in [regex]::Matches($text, '`references/([^`\s]+)`')) {
+        $rel = $m.Groups[1].Value
+        $own = Join-Path (Join-Path $skillDir 'references') $rel
+        if (Test-Path -LiteralPath $own) { continue }
+
+        $start  = [Math]::Max(0, $m.Index - 60)
+        $before = ($text.Substring($start, $m.Index - $start) -replace "`r?`n", ' ')
+        # `[^`]{0,10}$` forces the match to end at the path, so the last
+        # backticked token before it wins even when several skills appear.
+        $pm = [regex]::Match($before, '`([a-z][a-z0-9-]+)`[^`]{0,10}$')
+        if ($pm.Success) {
+            $owner = $pm.Groups[1].Value
+            if ($known -notcontains $owner) {
+                Add-Err "$label linked reference names unknown skill '$owner'"
+                continue
+            }
+            $foreign = Join-Path (Join-Path (Join-Path $skillsDir $owner) 'references') $rel
+            if (-not (Test-Path -LiteralPath $foreign)) {
+                Add-Err "$label cross-skill reference not found: $owner/references/$rel"
+            }
+            continue
+        }
+
+        Add-Err "$label linked reference not found: references/$rel"
+    }
+}
+
 $dirs = @(Get-ChildItem -LiteralPath $skillsDir -Directory |
           Where-Object { $_.Name -notlike '_*' } |
           Sort-Object Name)
 $known = @($dirs | ForEach-Object { $_.Name })
+
+# prefix -> skills that declare it at line start in SKILL.md
+$prefixOwners = @{}
 
 foreach ($d in $dirs) {
     $name = $d.Name
@@ -110,73 +205,56 @@ foreach ($d in $dirs) {
         }
     }
 
-    # ---- clause IDs: **SB-1** ------------------------------------------
-    $ids = [regex]::Matches($text, '\*\*([A-Z][A-Z0-9]{1,5})-(\d+)\*\*')
-    $buckets = @{}
-    foreach ($m in $ids) {
-        $p   = $m.Groups[1].Value
-        $num = [int]$m.Groups[2].Value
-        if (-not $buckets.ContainsKey($p)) {
-            $buckets[$p] = New-Object 'System.Collections.Generic.List[int]'
+    # ---- clause IDs in SKILL.md ----------------------------------------
+    Test-ClauseIds $text "[$name]" $true
+
+    # ---- clause prefix ownership (line-start declarations only) ---------
+    foreach ($m in [regex]::Matches($text, '(?m)^\*\*([A-Z][A-Z0-9]{1,5})-\d+\*\*')) {
+        $p = $m.Groups[1].Value
+        if (-not $prefixOwners.ContainsKey($p)) {
+            $prefixOwners[$p] = New-Object 'System.Collections.Generic.List[string]'
         }
-        $buckets[$p].Add($num)
-    }
-    foreach ($p in $buckets.Keys) {
-        $nums = @($buckets[$p] | Sort-Object)
-        $dup = @($nums | Group-Object | Where-Object { $_.Count -gt 1 })
-        if ($dup.Count -gt 0) {
-            $list = ($dup | ForEach-Object { "$p-$($_.Name)" }) -join ', '
-            Add-Err "[$name] duplicate clause ID: $list"
-        }
-        $uniq = @($nums | Sort-Object -Unique)
-        if ($uniq.Count -gt 0) {
-            $gaps = @(Compare-Object -ReferenceObject (1..$uniq[-1]) -DifferenceObject $uniq |
-                      Where-Object { $_.SideIndicator -eq '<=' } |
-                      ForEach-Object { $_.InputObject })
-            if ($gaps.Count -gt 0) {
-                Add-Warn "[$name] clause IDs not contiguous: missing $p-$($gaps -join ", $p-")"
-            }
-        }
+        if (-not $prefixOwners[$p].Contains($name)) { $prefixOwners[$p].Add($name) }
     }
 
-    # ---- linked reference files -----------------------------------------
-    # A link may point at this skill's own references/ or at another skill's
-    # (`doc-writing` refs `references/readme-template.md`). Resolve the owner
-    # from the token right before the path; only fall back to "own missing"
-    # when no skill name sits there.
-    foreach ($m in [regex]::Matches($text, '`references/([^`\s]+)`')) {
-        $rel = $m.Groups[1].Value
-        $own = Join-Path (Join-Path $d.FullName 'references') $rel
-        if (Test-Path -LiteralPath $own) { continue }
+    # ---- linked reference files, in SKILL.md and in references/*.md ------
+    Test-RefLinks $text $d.FullName "[$name]"
 
-        $start  = [Math]::Max(0, $m.Index - 60)
-        $before = ($text.Substring($start, $m.Index - $start) -replace "`r?`n", ' ')
-        # `[^`]{0,10}$` forces the match to end at the path, so the last
-        # backticked token before it wins even when several skills appear.
-        $pm = [regex]::Match($before, '`([a-z][a-z0-9-]+)`[^`]{0,10}$')
-        if ($pm.Success) {
-            $owner = $pm.Groups[1].Value
-            if ($known -notcontains $owner) {
-                Add-Err "[$name] linked reference names unknown skill '$owner'"
-                continue
+    $refDir = Join-Path $d.FullName 'references'
+    if (Test-Path -LiteralPath $refDir) {
+        foreach ($rf in @(Get-ChildItem -LiteralPath $refDir -Filter '*.md' -File | Sort-Object Name)) {
+            $token = "references/$($rf.Name)"
+            if ($text -notmatch [regex]::Escape($token)) {
+                Add-Warn "[$name] $token is not linked from SKILL.md"
             }
-            $foreign = Join-Path (Join-Path (Join-Path $skillsDir $owner) 'references') $rel
-            if (-not (Test-Path -LiteralPath $foreign)) {
-                Add-Err "[$name] cross-skill reference not found: $owner/references/$rel"
-            }
-            continue
+            $rlabel = "[$name] $token"
+            $rtext  = Read-Text $rf.FullName
+            Test-RefLinks $rtext $d.FullName $rlabel
+            Test-ClauseIds $rtext $rlabel $false
         }
-
-        Add-Err "[$name] linked reference not found: references/$rel"
     }
 
     # ---- referenced skill names -----------------------------------------
     foreach ($m in [regex]::Matches($text, '`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`')) {
         $t = $m.Groups[1].Value
         if ($known -contains $t) { continue }
+
+        $suffixHit = $false
         foreach ($s in $SKILL_SUFFIX) {
             if ($t.EndsWith($s)) {
                 Add-Err "[$name] references unknown skill '$t'"
+                $suffixHit = $true
+                break
+            }
+        }
+        if ($suffixHit) { continue }
+
+        # near miss: a typo that keeps a plausible shape but not the suffix
+        if ($t.Length -lt 6) { continue }
+        foreach ($k in $known) {
+            if ([Math]::Abs($k.Length - $t.Length) -gt 2) { continue }
+            if ((Get-EditDistance $t $k) -le 2) {
+                Add-Warn "[$name] token '$t' looks like a typo of skill '$k'"
                 break
             }
         }
@@ -192,6 +270,14 @@ foreach ($d in $dirs) {
                 Add-Warn "[$name] soft wording '$($w.Label)' in clause at line $($i + 1)"
             }
         }
+    }
+}
+
+# ---- one prefix must belong to one skill --------------------------------
+foreach ($p in $prefixOwners.Keys) {
+    $owners = @($prefixOwners[$p])
+    if ($owners.Count -gt 1) {
+        Add-Err "clause prefix '$p' is declared by more than one skill: $($owners -join ', ')"
     }
 }
 
